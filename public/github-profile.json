@@ -1,0 +1,27 @@
+{
+  "username": "GabrielFerreiraTelles",
+  "publicRepositories": 11,
+  "analyzedRepositories": 11,
+  "languages": [
+    {
+      "name": "JavaScript",
+      "repositories": 3
+    },
+    {
+      "name": "PHP",
+      "repositories": 3
+    },
+    {
+      "name": "CSS",
+      "repositories": 2
+    },
+    {
+      "name": "Python",
+      "repositories": 1
+    }
+  ],
+  "repositoriesWithoutLanguage": 2,
+  "partial": false,
+  "generatedAt": "2026-12-10T19:57:05.621Z",
+  "sourceUrl": "https://github.com/GabrielFerreiraTelles?tab=repositories"
+}
