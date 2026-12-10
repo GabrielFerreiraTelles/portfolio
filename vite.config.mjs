@@ -1,5 +1,5 @@
 import { defineConfig, loadEnv } from 'vite'
-import { readActivity } from './server/github-activity.mjs'
+import { readDashboard } from './server/github-dashboard.mjs'
 import { readProfile } from './server/github-profile.mjs'
 
 function activityMiddleware(server) {
@@ -13,7 +13,7 @@ function activityMiddleware(server) {
   server.middlewares.use('/api/github-activity', async (request, response) => {
     response.setHeader('Content-Type', 'application/json; charset=utf-8')
     if (request.method !== 'GET') { response.statusCode = 405; response.setHeader('Allow', 'GET'); response.end(JSON.stringify({ error: 'Method not allowed' })); return }
-    try { response.end(JSON.stringify(await readActivity({ token: process.env.GITHUB_TOKEN || environment.GITHUB_TOKEN }))) }
+    try { response.end(JSON.stringify(await readDashboard({ token: process.env.GITHUB_TOKEN || environment.GITHUB_TOKEN }))) }
     catch { response.statusCode = 503; response.end(JSON.stringify({ error: 'GitHub unavailable' })) }
   })
 }

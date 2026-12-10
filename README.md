@@ -50,27 +50,37 @@ As artes são estudos visuais originais em HTML/CSS, identificados como represen
 
 ## Atividade do GitHub
 
-`api/github-activity.mjs` consulta a busca de commits do GitHub, exclusivamente por `author:GabrielFerreiraTelles is:public`, nas branches padrão. Isso evita confundir commits com o total de contribuições (que também inclui issues e pull requests).
+O painel apresenta duas visões explicitamente separadas:
 
-O painel oferece:
+| Visão | Conteúdo | Registro verificado em 10/12/2026 |
+| --- | --- | --- |
+| Contribuições do perfil | Calendário oficial, incluindo a atividade privada e em organizações, de forma agregada | 377 contribuições em 111 dias ativos |
+| Commits públicos detalhados | Busca por commits públicos associados ao usuário nas branches padrão | 52 commits em 22 dias ativos |
 
-- Períodos de 30 dias, 90 dias e 12 meses (365 dias).
-- Quantidade de commits, dias ativos, maior sequência de dias e pico diário.
-- Calendário de intensidade, seleção de uma data e tabela paginada com os repositórios de cada dia.
-- Opção para mostrar também dias sem commits.
-- Data da última atualização, origem e indicação explícita de resultados parciais.
+Contribuições incluem commits, pull requests, issues e outras ações reconhecidas pelo GitHub. A contagem de commits públicos representa um recorte, e não deve substituir o calendário completo. O screenshot do usuário mostrava 375 contribuições; a consulta autenticada durante esta atualização já mostrava 377. O registro contém cada data e quantidade extraídas do calendário oficial, cuja soma foi validada contra o total do perfil. As intensidades também seguem os níveis oficiais do GitHub.
 
-O dia corresponde à data de commit no fuso `America/Sao_Paulo`. SHAs repetidos são contados uma vez. Commits privados, de outras branches ou não associados ao usuário pelo GitHub não entram na contagem; o resultado pode diferir do gráfico geral de contribuições do perfil.
+O calendário preserva as semanas visíveis do perfil, de 07/12/2025 a 10/12/2026 neste registro (369 dias, incluindo o início da primeira semana). Os controles de 30 e 90 dias recortam esse calendário. A opção de 12 meses exibe o período integral do perfil. A busca de commits públicos usa seu próprio intervalo de 365 dias e agrupa as datas no fuso de São Paulo; o calendário de contribuições mantém as datas oficiais do GitHub.
 
-O resumo de perfil consulta `/api/github-profile` e usa também um registro público verificado em `public/github-profile.json`. Exibe a quantidade de repositórios públicos (11 na consulta de 10/12/2026) e a distribuição pela linguagem principal de cada repositório. Repositórios sem linguagem identificada são sinalizados; uma amostra limitada aparece como parcial. Essa distribuição descreve os repositórios, sem atribuir níveis de habilidade às linguagens.
+Ambas as visões oferecem calendário, métricas, seleção de data, tabela paginada e opção para incluir dias sem atividade. Os detalhes da atividade privada são apresentados como totais agregados; os links de cada dia remetem ao próprio GitHub. Somente a aba de commits públicos lista os repositórios públicos encontrados pela busca.
 
-Os formatadores e rótulos de datas do calendário são reutilizados. O painel não refaz centenas de formatações internacionais a cada mudança de foco ou de seção.
+### Fonte e sincronização
 
-O servidor guarda a consulta por 30 minutos e usa cache de borda na Vercel. A busca pagina até 1.000 resultados; respostas incompletas, interrupções e esse limite são sinalizados como dados parciais. A indexação do GitHub pode atrasar a exibição de novos commits.
+- O endpoint de atividade usa a versão 2 do contrato, com os campos separados `contributions` e `publicCommits`.
+- O calendário é consultado pela API GraphQL oficial, com autenticação da própria conta. A busca pública continua pela API REST.
+- Sem credencial, com falha de rede ou com acesso insuficiente, o painel mantém o registro completo verificado em `public/github-activity.json`, com a data da verificação visível. Uma consulta limitada não pode trocar silenciosamente 377 contribuições por 52 commits ou por um calendário público incompleto.
+- Para atualizar automaticamente a atividade privada, configure `GITHUB_TOKEN` em `.env.local` ou nas variáveis da Vercel, com acesso de leitura aos projetos relevantes, incluindo os da Orpheus. A credencial fica no servidor. Nunca use prefixo `VITE_` nesse token.
+- O servidor entrega somente contagens diárias de contribuições privadas. O contrato não inclui nomes de repositórios privados, código ou credenciais. Não foi alterada nenhuma configuração de privacidade do GitHub.
+- O cache de atividade dura 30 minutos. O status de cada visão distingue dado sincronizado de registro verificado; um timestamp de consulta não substitui a data do registro utilizado.
 
-Se a API estiver indisponível, a interface carrega `public/github-activity.json`, um registro real verificado em 10/12/2026: **52 commits, 22 dias ativos, 9 repositórios**, no período de 11/12/2025 a 10/12/2026. O painel informa quando está usando esse registro e a data dele. Se ambas as fontes falharem, mostra indisponibilidade, sem inventar métricas.
+O perfil público e as linguagens são consultados por `/api/github-profile`, com um registro verificado em `public/github-profile.json`. São 11 repositórios públicos na consulta de 10/12/2026. A distribuição é baseada na linguagem principal de cada repositório público, com itens sem classificação e amostras limitadas identificados.
 
-Nenhuma variável é obrigatória. Opcionalmente, configure `GITHUB_TOKEN` no servidor para aumentar o limite da API pública. Consulte `.env.example`. Nunca use prefixo `VITE_` para esse token: ele não deve chegar ao navegador. Mesmo com token, a consulta continua restrita a commits públicos.
+Os formatadores e rótulos de datas do calendário são reutilizados para evitar centenas de formatações internacionais a cada atualização da interface.
+
+## Tecnologias e download do currículo
+
+A faixa “Tecnologia a serviço de ideias” contém 23 tecnologias e práticas presentes no currículo original: Node.js, TypeScript, Golang, Docker, Python, React, Next.js, Tailwind CSS, JavaScript, PostgreSQL, MySQL, MariaDB, Firebase, Shell Script, Linux, Git, GitHub, Git Flow, APIs REST, modelagem de dados, Scrum, Kanban e Clean Code. A faixa usa animação CSS; a preferência de movimento reduzido mostra a lista completa sem animação.
+
+O currículo original em português está em `public/curriculo-gabriel-telles.pdf`, disponível para download no início e no contato. O arquivo de 97.401 bytes foi copiado sem modificar o conteúdo, com igualdade de SHA-256 confirmada em relação ao original local. O nome oferecido no download é `Gabriel_Ferreira_Telles_Curriculo.pdf`.
 
 ## Publicar na Vercel
 
@@ -83,7 +93,7 @@ Importe o repositório e utilize:
 | Output | `dist` |
 | Node.js | 24.x |
 | Variáveis obrigatórias | Nenhuma |
-| Variável opcional | `GITHUB_TOKEN`, somente no servidor |
+| Sincronização do calendário completo | `GITHUB_TOKEN`, somente no servidor |
 
 `vercel.json` configura os cabeçalhos e a função de atividade. A pasta `api/` deve ser enviada junto com `server/` e os demais arquivos do projeto para a atualização automática funcionar. Em hospedagem apenas estática, a página usa o registro salvo.
 
@@ -95,14 +105,16 @@ Importe o repositório e utilize:
 | `src/App.tsx` | Seções, navegação e visualização dos projetos |
 | `src/components/ProjectCarousel.tsx` | Cilindro 3D, arraste e controles |
 | `src/components/ProjectVisual.tsx` | Artes conceituais dos projetos |
+| `src/components/TechnologyRibbon.tsx` | Faixa de tecnologias e práticas do currículo |
 | `src/components/Motion.tsx` | Digitação, entrada de conteúdo e preferências de animação |
 | `src/components/GitHubActivity.tsx` | Métricas, calendário e tabela diária |
 | `src/components/GitHubProfile.tsx` | Repositórios públicos e linguagens predominantes |
 | `src/components/Career.tsx` | Apresentação profissional, formação e trajetória |
+| `server/github-dashboard.mjs` | Calendário oficial, autenticação e proteção de cobertura |
 | `server/github-activity.mjs` | Consulta, agregação e cache do GitHub |
 | `api/github-activity.mjs` | Endpoint para a Vercel |
 | `api/github-profile.mjs` | Perfil público e distribuição de linguagens |
-| `public/github-activity.json` | Registro verificado para indisponibilidade da API |
+| `public/github-activity.json` | Calendário completo verificado e recorte público separados |
 | `src/styles.css` | Identidade visual e responsividade |
 
 ## Apresentação profissional
