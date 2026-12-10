@@ -103,6 +103,9 @@ html[data-motion=off] .technology-list{width:100%;flex-shrink:1}@media(prefers-r
 /* Slightly taller cards give descriptions and technology tags room to breathe. */
 .carousel-viewport{height:max(570px,35.625rem)}
 .cylinder-ring,.cylinder-card{height:max(490px,30.625rem)}
+/* Clip the inner button so rotated cards continue receiving pointer events. */
+.cylinder-card{overflow:visible}
+.carousel-project-button{overflow:hidden;border-radius:inherit}
 .card-visual{height:220px}
 .project-info{padding:20px;min-height:0}
 .project-info>p{margin-top:10px}
