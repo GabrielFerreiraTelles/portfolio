@@ -1,9 +1,12 @@
+import englishResume from '../Gabriel_Ferreira_Telles_Resume.pdf?url'
+
 export const profile = {
   name: 'Gabriel Ferreira Telles',
   email: 'gabrielferreiratelles@gmail.com',
   github: 'https://github.com/GabrielFerreiraTelles',
   linkedin: 'https://www.linkedin.com/in/gabriel-ferreira-telles/',
   resume: '/curriculo-gabriel-telles.pdf',
+  resumeEnglish: englishResume,
 }
 
 export type Project = {

@@ -1,10 +1,10 @@
 # Gabriel Ferreira Telles — Portfólio
 
-Portfólio em português com React, TypeScript e Vite. Visual escuro, carrossel cilíndrico em 3D e atividade pública real do GitHub.
+Portfólio em português e inglês com React, TypeScript e Vite. Visual escuro, carrossel cilíndrico em 3D e atividade pública real do GitHub.
 
 ## Executar
 
-Node.js 22.12+ ou 24 LTS.
+Node.js 24.x, fixado em `package.json` para manter o ambiente local e a Vercel na mesma versão principal.
 
 ```bash
 npm ci
@@ -19,7 +19,9 @@ npm run build
 npm run preview
 ```
 
-O build valida os tipos e gera `dist/`. Os testes verificam agregação dos commits, datas em São Paulo, paginação, respostas parciais e falhas da API.
+O build valida os tipos e gera `dist/`. Os 17 testes verificam agregação dos commits, datas em São Paulo, paginação, respostas parciais, falhas da API e os handlers da Vercel, incluindo cache, métodos HTTP e proteção dos dados privados.
+
+Os resultados e os passos finais de publicação estão no [relatório de QA para Vercel](QA_VERCEL.md).
 
 ## Projetos selecionados
 
@@ -81,6 +83,10 @@ Os formatadores e rótulos de datas do calendário são reutilizados para evitar
 A faixa “Tecnologia a serviço de ideias” contém 23 tecnologias e práticas presentes no currículo original: Node.js, TypeScript, Golang, Docker, Python, React, Next.js, Tailwind CSS, JavaScript, PostgreSQL, MySQL, MariaDB, Firebase, Shell Script, Linux, Git, GitHub, Git Flow, APIs REST, modelagem de dados, Scrum, Kanban e Clean Code. A faixa usa animação CSS; a preferência de movimento reduzido mostra a lista completa sem animação.
 
 O currículo original em português está em `public/curriculo-gabriel-telles.pdf`, disponível para download no início e no contato. O arquivo de 97.401 bytes foi copiado sem modificar o conteúdo, com igualdade de SHA-256 confirmada em relação ao original local. O nome oferecido no download é `Gabriel_Ferreira_Telles_Curriculo.pdf`.
+
+O seletor PT/EN no cabeçalho traduz as seções, os detalhes dos projetos, o painel do GitHub e seus rótulos de acessibilidade. Português é o idioma inicial, e a preferência fica salva em `localStorage`. Datas, números e o atributo `lang` acompanham a escolha. Os textos estão centralizados em `src/translations.ts`, com o estado compartilhado em `src/Language.tsx`.
+
+Em inglês, os dois botões de download oferecem `Gabriel_Ferreira_Telles_Resume.pdf`, importado diretamente da raiz do projeto e incluído pelo Vite no build de produção. Em português, oferecem o currículo original. Os PDFs não têm seu conteúdo alterado.
 
 ## Publicar na Vercel
 

@@ -1,3 +1,4 @@
+import { useLanguage } from '../Language'
 import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { profile, projects, type Project } from '../data'
 import { Icon } from './Icon'
@@ -8,15 +9,17 @@ const modulo = (value: number, length: number) => ((value % length) + length) % 
 const MS_PER_PROJECT = 7700
 
 const CarouselFace = memo(function CarouselFace({ index, radius, step, project, onSelect }: { index: number; radius: number; step: number; project: Project; onSelect: (project: Project) => void }) {
-  return <article className="cylinder-card" style={{ transform: `rotateY(${index * step}deg) translateZ(${radius}px)`, '--accent': project.accent } as CSSProperties} aria-roledescription="slide" aria-label={`${project.number} de 06: ${project.name}`} aria-hidden={index !== 0}>
-    <button className="carousel-project-button" tabIndex={index === 0 ? 0 : -1} aria-label={`Abrir projeto ${project.name}`} onClick={() => onSelect(project)}>
+  const { t } = useLanguage()
+  return <article className="cylinder-card" style={{ transform: `rotateY(${index * step}deg) translateZ(${radius}px)`, '--accent': project.accent } as CSSProperties} aria-roledescription="slide" aria-label={t('{number} de 06: {name}', { number: project.number, name: t(project.name) })} aria-hidden={index !== 0}>
+    <button className="carousel-project-button" tabIndex={index === 0 ? 0 : -1} aria-label={t('Abrir projeto {name}', { name: t(project.name) })} onClick={() => onSelect(project)}>
       <div className="card-visual"><ProjectVisual type={project.visual} /><span className="project-open"><Icon name="arrow" size={20} /></span></div>
-      <div className="project-info"><div className="project-meta"><span>{project.category}</span><span>/{project.number}</span></div><h3>{project.name}</h3><p>{project.description}</p><div className="project-tags">{project.tags.slice(0, 3).map(tag => <span key={tag}>{tag}</span>)}</div></div>
+      <div className="project-info"><div className="project-meta"><span>{t(project.category)}</span><span>/{project.number}</span></div><h3>{t(project.name)}</h3><p>{t(project.description)}</p><div className="project-tags">{project.tags.slice(0, 3).map(tag => <span key={tag}>{t(tag)}</span>)}</div></div>
     </button>
   </article>
 })
 
 export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspended }: { onSelect: (project: Project) => void; suspended: boolean }) {
+  const { t } = useLanguage()
   const { enabled } = useMotion()
   const viewport = useRef<HTMLDivElement>(null)
   const spin = useRef<HTMLDivElement>(null)
@@ -167,7 +170,7 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
   }
 
-  return <div className="project-carousel" role="region" aria-roledescription="carrossel" aria-label="Projetos selecionados" data-rotation={!enabled ? 'motion-disabled' : !visible ? 'offscreen' : hovered || focused || suspended ? 'slow' : 'playing'}>
+  return <div className="project-carousel" role="region" aria-roledescription={t("carrossel")} aria-label={t("Projetos selecionados")} data-rotation={!enabled ? 'motion-disabled' : !visible ? 'offscreen' : hovered || focused || suspended ? 'slow' : 'playing'}>
     <div className="carousel-viewport" ref={viewport} style={{ '--card-width': `${geometry.width}px`, '--radius': `${geometry.radius}px` } as CSSProperties}
       onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) }}
       onKeyDown={event => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); navigate(event.key === 'ArrowRight' ? 1 : -1, true) } }}
@@ -193,8 +196,8 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
       onClickCapture={event => { if (viewport.current?.dataset.dragged) { event.preventDefault(); event.stopPropagation() } }}>
       <div className="cylinder-ring" style={{ transform: `translateZ(${-geometry.radius}px)` }}><div className="cylinder-steer" ref={steer}><div className="cylinder-spin" ref={spin}>{Array.from({ length: geometry.count }, (_, index) => <CarouselFace key={index} index={index} radius={geometry.radius} step={step} project={projects[index % projects.length]} onSelect={onSelect} />)}</div></div></div>
     </div>
-    <div className="container carousel-bottom"><p className="carousel-hint"><span className="tiny-cross">↔</span><TypeText>Arraste para explorar. Passe o mouse para desacelerar.</TypeText></p><div className="carousel-controls"><button className="round-button" onClick={() => navigate(-1)} aria-label="Projeto anterior"><Icon name="left" size={18} /></button><a className="round-button carousel-github" href={profile.github} target="_blank" rel="noreferrer" aria-label="Ver projetos no GitHub"><Icon name="github" size={17} /></a><button className="round-button" onClick={() => navigate(1)} aria-label="Próximo projeto"><Icon name="right" size={18} /></button></div></div>
-    <div className="container project-index" role="group" aria-label="Escolher projeto">{projects.map((project, index) => <button key={project.id} onClick={() => goTo(index)} aria-pressed={active === index}><span>{project.number}</span>{project.name}<i /></button>)}</div>
-    <span className="sr-only" aria-live={focused || !enabled ? 'polite' : 'off'}>{projects[active].name}, projeto {active + 1} de 6</span>
+    <div className="container carousel-bottom"><p className="carousel-hint"><span className="tiny-cross">↔</span><TypeText>{t("Arraste para explorar. Passe o mouse para desacelerar.")}</TypeText></p><div className="carousel-controls"><button className="round-button" onClick={() => navigate(-1)} aria-label={t("Projeto anterior")}><Icon name="left" size={18} /></button><a className="round-button carousel-github" href={profile.github} target="_blank" rel="noreferrer" aria-label={t("Ver projetos no GitHub")}><Icon name="github" size={17} /></a><button className="round-button" onClick={() => navigate(1)} aria-label={t("Próximo projeto")}><Icon name="right" size={18} /></button></div></div>
+    <div className="container project-index" role="group" aria-label={t("Escolher projeto")}>{projects.map((project, index) => <button key={project.id} onClick={() => goTo(index)} aria-pressed={active === index}><span>{project.number}</span>{t(project.name)}<i /></button>)}</div>
+    <span className="sr-only" aria-live={focused || !enabled ? 'polite' : 'off'}>{t('{name}, projeto {number} de 6', { name: t(projects[active].name), number: active + 1 })}</span>
   </div>
 })
