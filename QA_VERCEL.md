@@ -1,5 +1,47 @@
 # QA para publicação na Vercel
 
+## QA aprofundado do Perfil em 30 segundos — 15/12/2026
+
+**Resultado: aprovado no ambiente local após duas correções.**
+
+Correções aplicadas:
+
+- **Retorno do foco:** o WebKit não devolvia o foco ao botão de origem depois de fechar o projeto. A abertura agora registra o botão acionado, e o fechamento restaura seu foco explicitamente, sem forçar rolagem. A mesma rotina atende o perfil e o carrossel.
+- **Idioma do selo técnico:** o selo de tecnologias usa `REST APIs` em inglês e `APIs REST` em português.
+
+| Área | Resultado |
+| --- | --- |
+| Navegadores | Chromium 158.0.8127.18 e WebKit 27.2, em execução sem interface gráfica. |
+| Responsividade | 17 larguras entre 320 e 2560 px, três áreas, PT/EN e evidências abertas/fechadas: 204 combinações por motor. Sem cortes horizontais, textos excedendo seus blocos ou alvos visíveis menores que 44 px. |
+| Texto ampliado | Tamanho raiz de 32 px, equivalente a 200% do padrão, a 320, 844 e 1280 px; três áreas e dois idiomas. Sem transbordamento no bloco. A largura de 844 px foi testada com altura de 390 px para paisagem. |
+| Entrada no bloco | O atalho da abertura chega a `#perfil` sem deixar o conteúdo sob o cabeçalho fixo. |
+| Seleção | Enter, Espaço e clique atualizam a seleção exclusiva, contribuição, projeto, status e presença do repositório. |
+| Projetos | Os três projetos do perfil abrem corretamente. Escape e botão de fechar funcionam; foco e rolagem são restaurados. Os seis projetos do carrossel também passaram na verificação de regressão em PT/EN, mobile e desktop. |
+| Teclado e semântica | Grupo identificado, `aria-pressed`, `aria-controls`, região de anúncio, IDs únicos, foco visível e painéis nativos verificados. Conteúdo fechado fica fora da navegação. |
+| PDFs | Download real nos dois motores e idiomas: HTTP 200, `application/pdf`, nome esperado e SHA-256 idêntico ao original. |
+| Contatos | Assunto do e-mail acompanha a área; links externos usam HTTPS e `noreferrer`. Não foram enviados e-mails ou mensagens. |
+| Idiomas | Troca de idioma mantém a área selecionada; preferência de idioma permanece após recarregar. |
+| Recuperação | Perfil utilizável por toque com movimento habilitado, APIs retornando 503 e acesso ao armazenamento local bloqueado. |
+| Execução e build | Sem erros de JavaScript ou recursos HTTP locais com falha nos cenários normais. Build, 17 testes existentes e verificações de diff aprovados. |
+
+Escopo: arquivos do build servidos por HTTP local, respostas verificadas locais para o GitHub e um cenário isolado de erro 503. Fontes externas foram bloqueadas para testar a alternativa do sistema; a fonte remota e os destinos externos não foram validados nesta rodada. Firefox não iniciou devido a restrição de acesso ao registro do Windows neste ambiente. O teste de WebKit não equivale a testar Safari em um aparelho real. Neste WebKit, Tab pula links nativos também em uma página de controle independente; os painéis foram testados por teclado e os links por foco explícito. Nenhum deploy foi realizado.
+
+## Atualização da apresentação para recrutadores — 15/12/2026
+
+Build de produção e 17 testes existentes aprovados. A verificação em Chromium usou os arquivos do build e respostas locais verificadas para as APIs do GitHub; não valida a disponibilidade atual de serviços externos nem uma publicação na Vercel.
+
+| Área alterada | Verificação |
+| --- | --- |
+| Perfil em 30 segundos | Os três caminhos atualizam projeto, seleção acessível e assunto do e-mail. A navegação da abertura aponta para o bloco. |
+| Currículos | Os dois idiomas apontam para PDFs presentes no build e com assinatura de arquivo válida. |
+| Leitura técnica | Os seis projetos abrem os painéis por teclado em PT/EN, a 375 e 1440 px. Cada painel contém três etapas e o contato inclui o projeto correspondente. |
+| Diálogos | Escape fecha e o foco retorna ao botão de origem. Os painéis técnicos iniciam fechados ao trocar de projeto. |
+| Evidências do portfólio | Painel nativo abre por teclado. Os quatro links apontam para arquivos existentes na branch `master` do repositório configurado. |
+| Leitura e interação | Bloco de perfil com evidências abertas sem corte horizontal entre 320 e 1440 px, nos dois idiomas. Links e botões do bloco têm pelo menos 44 px de altura. |
+| Execução | Nenhum erro de JavaScript nos cenários verificados; `git diff --check` aprovado. |
+
+## Verificação anterior
+
 Data: 12/12/2026.
 
 **Resultado: QA local aprovado para criar um Preview na Vercel.** Nenhum bloqueio de código foi encontrado nas verificações realizadas. O ambiente hospedado ainda precisa de uma checagem após o primeiro deploy.

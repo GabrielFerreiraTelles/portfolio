@@ -8,17 +8,17 @@ import { TypeText, useMotion } from './Motion'
 const modulo = (value: number, length: number) => ((value % length) + length) % length
 const MS_PER_PROJECT = 7700
 
-const CarouselFace = memo(function CarouselFace({ index, radius, step, project, onSelect }: { index: number; radius: number; step: number; project: Project; onSelect: (project: Project) => void }) {
+const CarouselFace = memo(function CarouselFace({ index, radius, step, project, onSelect }: { index: number; radius: number; step: number; project: Project; onSelect: (project: Project, trigger: HTMLButtonElement) => void }) {
   const { t } = useLanguage()
   return <article className="cylinder-card" style={{ transform: `rotateY(${index * step}deg) translateZ(${radius}px)`, '--accent': project.accent } as CSSProperties} aria-roledescription="slide" aria-label={t('{number} de 06: {name}', { number: project.number, name: t(project.name) })} aria-hidden={index !== 0}>
-    <button className="carousel-project-button" tabIndex={index === 0 ? 0 : -1} aria-label={t('Abrir projeto {name}', { name: t(project.name) })} onClick={() => onSelect(project)}>
+    <button className="carousel-project-button" tabIndex={index === 0 ? 0 : -1} aria-label={t('Abrir projeto {name}', { name: t(project.name) })} onClick={event => onSelect(project, event.currentTarget)}>
       <div className="card-visual"><ProjectVisual type={project.visual} /><span className="project-open"><Icon name="arrow" size={20} /></span></div>
       <div className="project-info"><div className="project-meta"><span>{t(project.category)}</span><span>/{project.number}</span></div><h3>{t(project.name)}</h3><p>{t(project.description)}</p><div className="project-tags">{project.tags.slice(0, 3).map(tag => <span key={tag}>{t(tag)}</span>)}</div></div>
     </button>
   </article>
 })
 
-export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspended }: { onSelect: (project: Project) => void; suspended: boolean }) {
+export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspended }: { onSelect: (project: Project, trigger: HTMLButtonElement) => void; suspended: boolean }) {
   const { t } = useLanguage()
   const { enabled } = useMotion()
   const viewport = useRef<HTMLDivElement>(null)

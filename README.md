@@ -125,6 +125,14 @@ Importe o repositório e utilize:
 
 ## Apresentação profissional
 
+Logo após a abertura, o bloco **Meu perfil em 30 segundos** conecta três áreas de atuação a projetos concretos: back-end e integrações (Observer), automação (Mercado Livre Promos) e aplicações web (VRJ Energia Solar). A seleção atualiza a contribuição apresentada, o projeto e o assunto do contato por e-mail. Repositórios públicos ficam acessíveis diretamente quando disponíveis. O bloco também oferece currículo no idioma selecionado e LinkedIn.
+
+O painel expansível **Este portfólio também tem engenharia por trás** apresenta quatro exemplos da própria aplicação, com links para os arquivos no repositório: separação das métricas de atividade, preservação do registro verificado em falhas, proteção da atividade privada e testes dos handlers.
+
+Os seis projetos incluem uma leitura expansível **Por dentro da solução**, com fluxo em três etapas e competências em contexto. Esses textos ficam em `workflow` e `technicalFocus`, em `src/data.ts`, e descrevem as funcionalidades já apresentadas. Cada diálogo também permite iniciar uma conversa com o nome do projeto no assunto do e-mail. O Observer mantém o status de desenvolvimento.
+
+Componentes: `RecruiterSnapshot.tsx`, `PortfolioEvidence.tsx` e `ProjectEngineering.tsx`, em `src/components/`. Os painéis usam `details`/`summary` nativos, foco visível e textos em português e inglês.
+
 A página destaca atuação full stack com foco em Node.js/TypeScript, projetos em diferentes contextos de negócio e participação nas etapas de desenvolvimento. A trajetória inclui o técnico na Etec (2023–2025), o trabalho freelancer desde outubro de 2025, Engenharia de Software na UNAERP (2026–2029, em curso) e a atuação atual como cofundador da Orpheus, uma parceria entre dois desenvolvedores para projetos freelancer. A data de fundação da Orpheus não foi inferida.
 
 Idiomas: português nativo e inglês intermediário B1, conforme o README público do perfil. Links de contato específicos para oportunidades profissionais facilitam a conversa com recrutadores. Os metadados e os dados estruturados da página refletem essa apresentação, sem inventar resultados comerciais ou senioridade.
