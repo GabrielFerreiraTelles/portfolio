@@ -135,6 +135,8 @@ Componentes: `RecruiterSnapshot.tsx`, `PortfolioEvidence.tsx` e `ProjectEngineer
 
 A página destaca atuação full stack com foco em Node.js/TypeScript, projetos em diferentes contextos de negócio e participação nas etapas de desenvolvimento. A trajetória inclui o técnico na Etec (2023–2025), o trabalho freelancer desde outubro de 2025, Engenharia de Software na UNAERP (2026–2029, em curso) e a atuação atual como cofundador da Orpheus, uma parceria entre dois desenvolvedores para projetos freelancer. A data de fundação da Orpheus não foi inferida.
 
+A seção **Minha trajetória** apresenta essas quatro etapas como estações de um caminho conectado: Etec → Freelancer → UNAERP → Orpheus. No desktop, o percurso faz uma curva entre duas fileiras, com setas e numeração; até 760 px, vira uma trilha vertical. A ordem no HTML permanece cronológica. A Orpheus recebe destaque visual de etapa atual, e o texto explica que graduação e projetos seguem em paralelo. Cada estação preserva os detalhes em um painel nativo expansível. As conexões em CSS acompanham o tamanho dos cards, inclusive quando os detalhes são abertos. A seção termina com contato sobre oportunidades e acesso ao LinkedIn.
+
 Idiomas: português nativo e inglês intermediário B1, conforme o README público do perfil. Links de contato específicos para oportunidades profissionais facilitam a conversa com recrutadores. Os metadados e os dados estruturados da página refletem essa apresentação, sem inventar resultados comerciais ou senioridade.
 
 ## Verificação de fluidez

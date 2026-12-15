@@ -1,5 +1,21 @@
 # QA para publicação na Vercel
 
+## Trilha visual da trajetória — 15/12/2026
+
+**Resultado: build e verificação local em Chromium e WebKit aprovados.** A trilha substitui a apresentação anterior por quatro estações conectadas, preservando datas e detalhes existentes.
+
+| Verificação | Resultado |
+| --- | --- |
+| Responsividade | Nove larguras entre 320 e 2560 px, PT/EN e painéis abertos/fechados: 36 combinações por motor, 72 no total. Sem transbordamento de textos ou alvos menores que 44 px. |
+| Percurso | Etec e Freelancer na primeira fileira; UNAERP e Orpheus na segunda, seguindo a curva e as setas. Abaixo de 761 px, quatro estações verticais na ordem do HTML. |
+| Conexões | Curva continua ligada à estação seguinte quando os detalhes da primeira fileira são expandidos. |
+| Leitura | Texto ampliado a 200% em 320, 375, 768 e 1440 px nos dois idiomas, sem transbordamento nos elementos verificados. |
+| Interação | Detalhes nativos abrem e fecham com Enter; foco visível. Contatos apontam para o e-mail e LinkedIn configurados. |
+| Conteúdo | Datas conhecidas preservadas, data do freelancer traduzida para inglês e graduação identificada como cursando, em paralelo aos projetos. |
+| Execução | Build aprovado e nenhum erro de JavaScript durante os cenários da trilha. |
+
+Durante o QA, foram corrigidas a compressão do texto do convite em telas pequenas e a correspondência da chave de tradução da data do freelancer. Verificação com arquivos do build via HTTP local, respostas verificadas locais das APIs e fontes de sistema; não inclui deploy ou teste em dispositivos físicos.
+
 ## QA aprofundado do Perfil em 30 segundos — 15/12/2026
 
 **Resultado: aprovado no ambiente local após duas correções.**

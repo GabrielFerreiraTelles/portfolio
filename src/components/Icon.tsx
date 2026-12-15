@@ -24,6 +24,8 @@ const paths = {
   pin: <><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2" /></>,
   spark: <path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z" />,
   calendar: <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4m10-4v4M3 11h18m-14 4h2m3 0h2" /></>,
+  graduation: <><path d="m2 8 10-5 10 5-10 5Z M6 10v6c3 3 9 3 12 0v-6 M22 8v8" /></>,
+  team: <><circle cx="9" cy="7" r="3" /><path d="M3 21v-3a6 6 0 0 1 12 0v3 M16 4a3 3 0 0 1 0 6 M21 21v-3a6 6 0 0 0-3-5" /></>,
 }
 
 export type IconName = keyof typeof paths

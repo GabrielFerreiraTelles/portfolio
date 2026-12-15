@@ -1,5 +1,14 @@
 // Portuguese is the source language; names and technology brands stay unchanged.
 export const english: Record<string, string> = {
+  'DA FORMAÇÃO À PRÁTICA': 'FROM LEARNING TO BUILDING',
+  'Cada etapa,': 'Every step,',
+  'um novo ponto de partida.': 'a new starting point.',
+  'Formação e projetos seguem em paralelo. Cada experiência se soma à próxima.': 'Education and projects continue side by side. Each experience builds on the next.',
+  'Meu percurso profissional': 'My professional path',
+  'Etapa atual': 'Current chapter',
+  'Explorar esta etapa': 'Explore this chapter',
+  'O CAMINHO CONTINUA': 'THE JOURNEY CONTINUES',
+  'O próximo capítulo pode ser com seu time.': 'The next chapter could be with your team.',
   'Tecnologias principais': 'Core technologies',
   'Por dentro da solução': 'Inside the solution',
   'O fluxo em três etapas': 'The workflow in three steps',
