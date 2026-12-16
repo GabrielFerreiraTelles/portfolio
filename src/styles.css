@@ -368,7 +368,7 @@ html[data-motion=off] .technology-list{width:100%;flex-shrink:1}@media(prefers-r
   .career-route>.route-stop{grid-column:1;grid-row:auto;padding:0 0 0 76px}
   .route-stop .route-node{left:0;top:20px;transform:none}
   .career-route>.route-stop::after{top:46px;left:26px;right:auto;width:0;height:calc(100% + var(--route-row-gap));border:0;border-left:2px dashed #b899f552;border-radius:0}
-  .career-route .route-direction{left:15px;right:auto;top:calc(100% + var(--route-row-gap)/2 + 16px);transform:rotate(90deg)}
+  .career-route>.route-stop .route-direction{left:15px;right:auto;top:calc(100% + var(--route-row-gap)/2 + 16px);transform:rotate(90deg)}
   .route-card{padding:22px}
   .route-card::before{left:-23px;top:46px;height:0;width:22px;border-left:0;border-top:1px solid #b899f54a}
   .route-caption{margin-top:18px}
@@ -383,7 +383,7 @@ html[data-motion=off] .technology-list{width:100%;flex-shrink:1}@media(prefers-r
   .route-node>svg{width:19px;height:19px}
   .route-node>span{width:21px;min-width:21px;height:21px;font-size:.625rem;right:-6px;bottom:-7px}
   .career-route>.route-stop::after{left:18px;top:44px}
-  .career-route .route-direction{left:7px}
+  .career-route>.route-stop .route-direction{left:7px}
   .route-card{padding:18px}
   .route-card::before{left:-17px;width:16px;top:44px}
   .route-card h3{font-size:25px}

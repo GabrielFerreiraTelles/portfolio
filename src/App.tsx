@@ -1,17 +1,19 @@
 import { LanguageProvider, LanguageSelector, useLanguage } from './Language'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { profile, stack, type Project } from './data'
+import { profile, type Project } from './data'
 import { Icon } from './components/Icon'
 import { ProjectVisual } from './components/ProjectVisual'
 import { ProjectCarousel } from './components/ProjectCarousel'
 import { GitHubActivity } from './components/GitHubActivity'
 import { CareerJourney, ProfessionalProfile } from './components/Career'
+import { Contact } from './components/Contact'
+import { Stack } from './components/Stack'
 import { TechnologyRibbon } from './components/TechnologyRibbon'
 import { RecruiterSnapshot } from './components/RecruiterSnapshot'
 import { ProjectEngineering } from './components/ProjectEngineering'
 import { MotionProvider, Reveal, TypeText, useMotion } from './components/Motion'
 
-const navigation = [{ id: 'sobre', label: 'Sobre' }, { id: 'projetos', label: 'Projetos' }, { id: 'atividade', label: 'Atividade' }, { id: 'stack', label: 'Stack' }, { id: 'trajetoria', label: 'Trajetória' }]
+const navigation = [{ id: 'perfil', label: 'Perfil' }, { id: 'projetos', label: 'Projetos' }, { id: 'atividade', label: 'Atividade' }, { id: 'stack', label: 'Stack' }, { id: 'trajetoria', label: 'Trajetória' }]
 
 function Portfolio() {
   const { language, t } = useLanguage()
@@ -20,7 +22,6 @@ function Portfolio() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('inicio')
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
-  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle')
   const [photoError, setPhotoError] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const projectTriggerRef = useRef<HTMLButtonElement | null>(null)
@@ -28,7 +29,6 @@ function Portfolio() {
   const headerActionsRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const progressRef = useRef<HTMLDivElement>(null)
-  const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const { enabled, toggle } = useMotion()
   const openProject = useCallback((project: Project, trigger: HTMLButtonElement) => {
     projectTriggerRef.current = trigger
@@ -37,7 +37,7 @@ function Portfolio() {
 
   useEffect(() => {
     const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) setActiveSection(entry.target.id)
+      for (const entry of entries) if (entry.isIntersecting) setActiveSection(entry.target.id === 'sobre' ? 'perfil' : entry.target.id)
     }, { rootMargin: '-15% 0px -55% 0px', threshold: 0 })
     document.querySelectorAll('main > section[id]').forEach(section => observer.observe(section))
     const update = () => {
@@ -85,14 +85,6 @@ function Portfolio() {
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = previous }
   }, [menuOpen, selectedProject])
-  useEffect(() => () => clearTimeout(copyTimer.current), [])
-
-  async function copyEmail() {
-    try { await navigator.clipboard.writeText(profile.email); setCopyStatus('copied') }
-    catch { setCopyStatus('error') }
-    clearTimeout(copyTimer.current)
-    copyTimer.current = setTimeout(() => setCopyStatus('idle'), 4000)
-  }
 
   return <>
     <a className="skip-link" href="#conteudo">{t("Pular para o conteúdo")}</a>
@@ -104,7 +96,7 @@ function Portfolio() {
 
     <main id="conteudo" tabIndex={-1}>
       <section className="hero container" id="inicio" aria-labelledby="hero-title">
-        <div className="hero-copy"><div className="availability"><span className="status-dot" /><TypeText>{t("Disponível para projetos e oportunidades")}</TypeText></div><p className="hero-intro"><TypeText>{t("Olá, eu sou Gabriel Telles.")}</TypeText><span className="hello-wave" aria-hidden="true">✳</span></p><h1 id="hero-title"><TypeText>{t("Ideias em código.")}<br />{t("Problemas")}<br /><span className="accent">{t("resolvidos.")}</span></TypeText></h1><p className="hero-description"><TypeText>{t("Desenvolvedor full stack com foco em Node.js e TypeScript. Cofundador da Orpheus, conecto APIs, dados e interfaces para tirar projetos do papel.")}</TypeText></p><div className="hero-actions"><a className="button button-primary" href="#projetos"><TypeText>{t("Explore meus projetos")}</TypeText><Icon name="arrow" size={19} /></a><a className="button button-quiet resume-download" href={resumeUrl} download={resumeFilename} type="application/pdf"><Icon name="download" size={19} /><TypeText>{t("Baixar currículo")}</TypeText><span className="resume-format">PDF</span></a></div><div className="hero-footnote"><span><Icon name="pin" size={14} /><TypeText>{t("São Paulo, Brasil")}</TypeText></span><i /><TypeText>{t("Do back-end à experiência final.")}</TypeText></div></div>
+        <div className="hero-copy"><p className="hero-role">{t("DESENVOLVEDOR FULL STACK")}<span>/</span>Node.js & TypeScript</p><div className="availability"><span className="status-dot" /><TypeText>{t("Disponível para projetos e oportunidades")}</TypeText></div><p className="hero-intro"><TypeText>{t("Olá, eu sou Gabriel Telles.")}</TypeText><span className="hello-wave" aria-hidden="true"><Icon name="spark" size={23} /></span></p><h1 id="hero-title"><TypeText>{t("Ideias em código.")}<br />{t("Problemas")}<br /><span className="accent">{t("resolvidos.")}</span></TypeText></h1><p className="hero-description"><TypeText>{t("Desenvolvedor full stack com foco em Node.js e TypeScript. Cofundador da Orpheus, conecto APIs, dados e interfaces para tirar projetos do papel.")}</TypeText></p><div className="hero-actions"><a className="button button-primary" href="#projetos"><TypeText>{t("Explore meus projetos")}</TypeText><Icon name="arrow" size={19} /></a><a className="button button-quiet resume-download" href={resumeUrl} download={resumeFilename} type="application/pdf"><Icon name="download" size={19} /><TypeText>{t("Baixar currículo")}</TypeText><span className="resume-format">PDF</span></a></div><div className="hero-footnote"><span><Icon name="pin" size={14} /><TypeText>{t("São Paulo, Brasil")}</TypeText></span><i /><TypeText>{t("Do back-end à experiência final.")}</TypeText></div></div>
         <Reveal className="hero-art"><div className="art-coordinate coordinate-top"><span>{t("POR TRÁS DO CÓDIGO")}</span><span>01 — GT</span></div><div className="portrait-frame">{photoError ? <div className="portrait-fallback">GT<span>Gabriel Ferreira Telles</span></div> : <img className="portrait" src="/foto.jpg" alt="Gabriel Ferreira Telles" width="480" height="520" fetchPriority="high" onError={() => setPhotoError(true)} />}<div className="portrait-overlay" /><div className="portrait-caption"><span><TypeText>{t("CONSTRUINDO PARA A WEB")}</TypeText></span><strong><TypeText>Gabriel Ferreira Telles</TypeText></strong><small><TypeText>{t("Full stack · foco em back-end")}</TypeText></small></div><span className="portrait-cross cross-one">+</span><span className="portrait-cross cross-two">+</span></div><div className="floating-code"><span className="code-icon"><Icon name="code" size={24} /></span><div><span><TypeText>{t("Foco no que importa.")}</TypeText></span><strong><TypeText>{t("Construir. Aprender. Evoluir.")}</TypeText></strong></div><span className="status-dot" /></div></Reveal>
         <div className="hero-bottom"><a href="#perfil"><span className="scroll-indicator"><Icon name="down" size={16} /></span><TypeText>{t("Conheça meu perfil em 30 segundos")}</TypeText></a><span className="hero-index">{t("PORTFÓLIO")} <span>/</span> {new Date().getFullYear()}</span></div>
       </section>
@@ -117,11 +109,11 @@ function Portfolio() {
 
       <GitHubActivity />
 
-      <section className="section container stack-section" id="stack" aria-labelledby="stack-title"><div className="section-label"><TypeText>{t("04 / FERRAMENTAS & TECNOLOGIAS")}</TypeText><span className="label-line" /></div><div className="section-heading"><h2 id="stack-title"><TypeText>{t("A ferramenta certa.")}<br /><span className="muted">{t("Para cada desafio.")}</span></TypeText></h2><p><TypeText>{t("Minha base é o back-end.")}<br />{t("Minha visão acompanha a aplicação inteira.")}</TypeText></p></div><Reveal className="stack-grid">{stack.map(group => <article className="stack-card" key={group.title}><div className="stack-card-top"><span className="stack-icon"><Icon name={group.icon} size={24} /></span><span>/{group.number}</span></div><h3><TypeText>{t(group.title)}</TypeText></h3><p><TypeText>{t(group.description)}</TypeText></p><div className="stack-tags">{group.technologies.map(technology => <span key={technology}><TypeText>{t(technology)}</TypeText></span>)}</div></article>)}</Reveal></section>
+      <Stack />
 
       <CareerJourney />
 
-      <section className="contact-section" id="contato" aria-labelledby="contact-title"><div className="container contact-inner"><div className="section-label"><TypeText>{t("06 / VAMOS CONVERSAR")}</TypeText></div><span className="contact-star" aria-hidden="true">✳</span><h2 id="contact-title"><TypeText>{t("Uma boa conversa.")}<br /><span className="accent">{t("O próximo grande projeto.")}</span></TypeText></h2><p><TypeText>{t("Tem uma ideia, um desafio técnico ou uma oportunidade?")} <br />{t("Vamos descobrir o que podemos construir juntos.")}</TypeText></p><div className="contact-actions"><a className="button button-primary" href={`mailto:${profile.email}`}><Icon name="mail" size={19} /><TypeText>{t("Me envie um e-mail")}</TypeText><Icon name="arrow" size={18} /></a><a className="button button-secondary" href={profile.linkedin} target="_blank" rel="noreferrer"><Icon name="linkedin" size={18} /><TypeText>{t("Conectar no LinkedIn")}</TypeText><Icon name="arrow" size={16} /></a><a className="button button-secondary resume-download" href={resumeUrl} download={resumeFilename} type="application/pdf"><Icon name="download" size={18} /><TypeText>{t("Baixar currículo")}</TypeText><span className="resume-format">PDF</span></a></div><div className="email-row"><a href={`mailto:${profile.email}`}><TypeText>{profile.email}</TypeText></a><button className="icon-button" onClick={copyEmail} aria-label={t("Copiar endereço de e-mail")}><Icon name={copyStatus === 'copied' ? 'check' : 'copy'} size={17} /></button></div><p className="copy-feedback" role="status">{copyStatus === 'copied' ? t('E-mail copiado!') : copyStatus === 'error' ? t('Selecione o endereço de e-mail para copiar.') : ''}</p><div className="contact-note"><span className="status-dot" /><TypeText>{t("Aberto a projetos freelance e oportunidades em desenvolvimento.")}</TypeText></div></div></section>
+      <Contact />
     </main>
     <footer className="site-footer container"><a className="wordmark" href="#inicio"><span className="brand-icon">g<span>.</span></span><span>gabriel<span className="wordmark-dev">.dev</span></span></a><span>© {new Date().getFullYear()} Gabriel Ferreira Telles.</span><div><a href={profile.github} target="_blank" rel="noreferrer" aria-label={t("GitHub de Gabriel")}><Icon name="github" size={19} /></a><a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label={t("LinkedIn de Gabriel")}><Icon name="linkedin" size={19} /></a><a href="#inicio" aria-label={t("Voltar ao topo")}><Icon name="arrow" size={20} /></a></div></footer>
 

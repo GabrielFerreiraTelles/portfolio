@@ -3,6 +3,7 @@ import { useLanguage } from '../Language'
 import { profile, projects, type Project } from '../data'
 import { Icon, type IconName } from './Icon'
 import { PortfolioEvidence } from './PortfolioEvidence'
+import { ProjectVisual } from './ProjectVisual'
 
 const paths: { id: string; label: string; icon: IconName; contribution: string; projectId: string }[] = [
   { id: 'backend', label: 'Back-end & integrações', icon: 'database', contribution: 'Conecto APIs, dados e interfaces. No Observer, exploro como diferentes fontes de eventos podem alimentar um mesmo painel com contratos consistentes.', projectId: 'observer' },
@@ -28,20 +29,26 @@ export function RecruiterSnapshot({ onSelect }: { onSelect: (project: Project, t
       </div>
       <div className="recruiter-evidence">
         <div className="recruiter-options" role="group" aria-label={t('Explore meu perfil por área')}>
-          {paths.map(item => <button key={item.id} type="button" aria-pressed={selected === item.id} aria-controls="recruiter-detail" onClick={() => setSelected(item.id)}><Icon name={item.icon} size={17} />{t(item.label)}</button>)}
+          {paths.map((item, index) => <button key={item.id} type="button" aria-pressed={selected === item.id} aria-controls="recruiter-detail" onClick={() => setSelected(item.id)}><span className="recruiter-option-number">0{index + 1}</span><Icon name={item.icon} size={19} /><span>{t(item.label)}</span><Icon name="right" size={17} /></button>)}
         </div>
         <div id="recruiter-detail" className="recruiter-detail" aria-live="polite" aria-atomic="true">
-          <h3>{t('Como posso contribuir')}</h3>
-          <p>{t(path.contribution)}</p>
-          <div className="recruiter-proof">
-            <div><span>{t('VEJA NA PRÁTICA')}</span><strong>{t(project.name)}</strong></div>
+          <div className="recruiter-project-visual"><ProjectVisual type={project.visual} /></div>
+          <div className="recruiter-detail-copy">
+            <span className="mini-eyebrow">{t('VEJA NA PRÁTICA')} / {project.number}</span>
+            <h3>{t(project.name)}</h3>
             {project.status && <span className="recruiter-project-status">{t(project.status)}</span>}
-            <button className="text-link" type="button" onClick={event => onSelect(project, event.currentTarget)}>{t('Ver projeto')}<Icon name="arrow" size={17} /></button>
+            <p>{t(path.contribution)}</p>
+            <div className="recruiter-project-tags">{project.tags.map(tag => <span key={tag}>{t(tag)}</span>)}</div>
+            <div className="recruiter-proof">
+              <button className="button button-primary" type="button" onClick={event => onSelect(project, event.currentTarget)}>{t('Ver projeto')}<Icon name="arrow" size={17} /></button>
+              {project.repo && <a className="text-link recruiter-source" href={project.repo} target="_blank" rel="noreferrer"><Icon name="github" size={17} />{t('Ver código')}<Icon name="arrow" size={16} /></a>}
+            </div>
           </div>
-          {project.repo && <a className="text-link recruiter-source" href={project.repo} target="_blank" rel="noreferrer"><Icon name="github" size={17} />{t('Explorar o repositório')}<Icon name="arrow" size={16} /></a>}
         </div>
+        <div className="recruiter-connect">
         <a className="recruiter-contact text-link" href={`mailto:${profile.email}?subject=${encodeURIComponent(subject)}`}><Icon name="mail" size={18} />{t('Conversar sobre uma vaga')}<Icon name="arrow" size={17} /></a>
         <a className="text-link recruiter-linkedin" href={profile.linkedin} target="_blank" rel="noreferrer"><Icon name="linkedin" size={17} />{t('Conectar no LinkedIn')}<Icon name="arrow" size={16} /></a>
+        </div>
       </div>
     </div>
     <PortfolioEvidence />
