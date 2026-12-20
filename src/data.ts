@@ -31,7 +31,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: 'observer', number: '01', name: 'Observer', category: 'Produto',
-    description: 'Conectando os pontos entre o interesse em um produto e os dados que chegam ao lojista.',
+    description: 'Pixel, SDK e integração com Shopify alimentam um painel de interesse em produtos para lojistas.',
     tags: ['Eventos', 'Integrações', 'E-commerce'], status: 'Em desenvolvimento',
     challenge: 'Receber eventos de diferentes pontos de uma operação de e-commerce sem perder a consistência dos dados.',
     solution: 'Um projeto pessoal que explora a coleta por pixel, SDK e integração com Shopify, com um contrato comum entre as fontes e o painel.',
@@ -41,7 +41,7 @@ export const projects: Project[] = [
   },
   {
     id: 'vrj', number: '02', name: 'VRJ Energia Solar', category: 'Site institucional',
-    description: 'Energia solar com uma presença digital feita para aproximar a empresa de novos clientes.',
+    description: 'Site para uma empresa de energia solar, com simulador, serviços por perfil e contato via WhatsApp.',
     tags: ['HTML', 'CSS', 'JavaScript'],
     repo: 'https://github.com/GabrielFerreiraTelles/vrj-site',
     challenge: 'Apresentar os serviços de energia solar de forma clara e facilitar o primeiro contato.',
@@ -52,7 +52,7 @@ export const projects: Project[] = [
   },
   {
     id: 'neexti', number: '03', name: 'neexTI', category: 'Site institucional',
-    description: 'Uma vitrine digital para conectar uma equipe de tecnologia aos próximos desafios.',
+    description: 'Site institucional com serviços, filtro de equipe por especialidade e formulário com envio por PHP.',
     tags: ['HTML', 'CSS', 'JavaScript', 'PHP'],
     repo: 'https://github.com/GabrielFerreiraTelles/neexTI',
     challenge: 'Comunicar os serviços e a identidade de uma equipe de desenvolvimento em uma experiência coesa.',
@@ -74,7 +74,7 @@ export const projects: Project[] = [
   },
   {
     id: 'matheus', number: '05', name: 'Matheus Jorge', category: 'Site institucional',
-    description: 'Uma presença digital para advocacia, com atenção à confiança e à clareza das informações.',
+    description: 'Site para um escritório de advocacia, com áreas de atuação e formulário para solicitar cálculos trabalhistas.',
     tags: ['JavaScript', 'CSS', 'PHP'],
     repo: 'https://github.com/GabrielFerreiraTelles/Matheus-Jorge',
     challenge: 'Apresentar o escritório e tornar o contato e a solicitação de cálculos jurídicos mais acessíveis.',
@@ -97,8 +97,8 @@ export const projects: Project[] = [
 ]
 
 export const stack = [
-  { number: '01', title: 'Back-end & APIs', description: 'Onde a lógica ganha forma.', icon: 'terminal' as const, technologies: ['Node.js', 'TypeScript', 'JavaScript', 'Python', 'Go', 'APIs REST'] },
-  { number: '02', title: 'Dados & persistência', description: 'Informação bem estruturada.', icon: 'database' as const, technologies: ['PostgreSQL', 'MySQL', 'MariaDB', 'Firebase', 'Modelagem de dados'] },
-  { number: '03', title: 'Interfaces web', description: 'A conexão com quem usa.', icon: 'layout' as const, technologies: ['React', 'Next.js', 'Tailwind CSS', 'HTML', 'CSS'] },
-  { number: '04', title: 'Ambiente & entrega', description: 'Do ambiente local à próxima versão.', icon: 'layers' as const, technologies: ['Docker', 'Linux', 'Git', 'GitHub', 'Shell Script', 'Scrum / Kanban'] },
+  { title: 'Back-end & APIs', icon: 'terminal' as const, technologies: ['Node.js', 'TypeScript', 'JavaScript', 'Python', 'Go', 'APIs REST'] },
+  { title: 'Dados & persistência', icon: 'database' as const, technologies: ['PostgreSQL', 'MySQL', 'MariaDB', 'Firebase', 'Modelagem de dados'] },
+  { title: 'Interfaces web', icon: 'layout' as const, technologies: ['React', 'Next.js', 'Tailwind CSS', 'HTML', 'CSS'] },
+  { title: 'Ambiente & entrega', icon: 'layers' as const, technologies: ['Docker', 'Linux', 'Git', 'GitHub', 'Git Flow', 'Shell Script', 'Scrum / Kanban', 'Clean Code'] },
 ]

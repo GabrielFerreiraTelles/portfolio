@@ -25,9 +25,8 @@ export function Contact() {
 
   return <section className="contact-section contact-redesign" id="contato" aria-labelledby="contact-title">
     <div className="container">
-      <div className="section-label"><span>{t('06 / VAMOS CONVERSAR')}</span><span className="label-line" /><span className="label-end">{t('O PRÓXIMO PASSO')}</span></div>
       <div className="contact-layout">
-        <div className="contact-copy"><span className="contact-emblem" aria-hidden="true"><Icon name="arrow" size={42} /></span><h2 id="contact-title">{t('Boas ideias começam')}<br /><span className="accent">{t('com uma conversa.')}</span></h2><p>{t('Uma oportunidade no seu time ou um projeto para tirar do papel. Vamos descobrir o que podemos construir juntos.')}</p><div className="contact-availability"><span className="status-dot" />{t('Aberto a projetos freelance e oportunidades em desenvolvimento.')}</div></div>
+        <div className="contact-copy"><span className="contact-emblem" aria-hidden="true"><Icon name="mail" size={37} /></span><h2 id="contact-title">{t('Vamos conversar?')}</h2><p>{t('Contato para vagas, parcerias e projetos freelancer.')}</p></div>
         <div className="contact-card">
           <span className="mini-eyebrow">{t('O QUE TE TROUXE AQUI?')}</span>
           <div className="contact-intents" role="group" aria-label={t('Motivo do contato')}>{intents.map(item => <button key={item.id} type="button" aria-pressed={intent === item.id} aria-controls="contact-intent-detail" onClick={() => setIntent(item.id)}><Icon name={item.id === 'project' ? 'code' : 'team'} size={18} />{t(item.label)}</button>)}</div>

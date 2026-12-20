@@ -3,17 +3,22 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { profile, type Project } from './data'
 import { Icon } from './components/Icon'
 import { ProjectVisual } from './components/ProjectVisual'
-import { ProjectCarousel } from './components/ProjectCarousel'
+import { Projects } from './components/Projects'
 import { GitHubActivity } from './components/GitHubActivity'
 import { CareerJourney, ProfessionalProfile } from './components/Career'
 import { Contact } from './components/Contact'
 import { Stack } from './components/Stack'
-import { TechnologyRibbon } from './components/TechnologyRibbon'
 import { RecruiterSnapshot } from './components/RecruiterSnapshot'
 import { ProjectEngineering } from './components/ProjectEngineering'
-import { MotionProvider, Reveal, TypeText, useMotion } from './components/Motion'
+import { MotionProvider, TypeText, useMotion } from './components/Motion'
 
-const navigation = [{ id: 'perfil', label: 'Perfil' }, { id: 'projetos', label: 'Projetos' }, { id: 'atividade', label: 'Atividade' }, { id: 'stack', label: 'Stack' }, { id: 'trajetoria', label: 'Trajetória' }]
+const navigation = [
+  { id: 'projetos', label: 'Projetos' },
+  { id: 'perfil', label: 'Perfil' },
+  { id: 'stack', label: 'Stack' },
+  { id: 'trajetoria', label: 'Trajetória' },
+  { id: 'atividade', label: 'GitHub' },
+]
 
 function Portfolio() {
   const { language, t } = useLanguage()
@@ -36,16 +41,29 @@ function Portfolio() {
   }, [])
 
   useEffect(() => {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) setActiveSection(entry.target.id === 'sobre' ? 'perfil' : entry.target.id)
-    }, { rootMargin: '-15% 0px -55% 0px', threshold: 0 })
-    document.querySelectorAll('main > section[id]').forEach(section => observer.observe(section))
+    const main = document.querySelector('main')!
+    const sections = Array.from(main.querySelectorAll(':scope > section[id]')).reverse()
+    let frame = 0
     const update = () => {
+      frame = 0
+      const current = sections.find(section => section.getBoundingClientRect().top <= window.innerHeight * .3)
+      setActiveSection(current?.id === 'sobre' ? 'perfil' : current?.id ?? 'inicio')
       const height = document.documentElement.scrollHeight - window.innerHeight
-      if (progressRef.current) progressRef.current.style.transform = `scaleX(${height > 0 ? window.scrollY / height : 0})`
+      const progress = height > 0 ? Math.max(0, Math.min(1, window.scrollY / height)) : 0
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${progress})`
     }
-    window.addEventListener('scroll', update, { passive: true })
-    return () => { observer.disconnect(); window.removeEventListener('scroll', update) }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    const observer = new ResizeObserver(schedule)
+    observer.observe(main)
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    schedule()
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      cancelAnimationFrame(frame)
+    }
   }, [])
 
   useEffect(() => {
@@ -86,32 +104,59 @@ function Portfolio() {
     return () => { document.body.style.overflow = previous }
   }, [menuOpen, selectedProject])
 
+  function followMobileLink(id: string) {
+    setMenuOpen(false)
+    const section = document.getElementById(id)
+    if (section) {
+      section.tabIndex = -1
+      requestAnimationFrame(() => section.focus({ preventScroll: true }))
+    }
+  }
+
   return <>
     <a className="skip-link" href="#conteudo">{t("Pular para o conteúdo")}</a>
     <header className="site-header"><div className="reading-progress" ref={progressRef} /><div className="container header-inner">
       <a className="wordmark" href="#inicio" aria-label={t("Gabriel, início")}><span className="brand-icon">g<span>.</span></span><span>gabriel<span className="wordmark-dev">.dev</span></span></a>
       <nav className="desktop-nav" aria-label={t("Navegação principal")}>{navigation.map(item => <a href={`#${item.id}`} key={item.id} className={activeSection === item.id ? 'active' : ''} aria-current={activeSection === item.id ? 'location' : undefined}><TypeText>{t(item.label)}</TypeText></a>)}</nav>
       <div className="header-actions" ref={headerActionsRef}><LanguageSelector /><button className="motion-toggle icon-button" onClick={toggle} aria-label={enabled ? t('Desativar animações') : t('Ativar animações')} aria-pressed={enabled} title={enabled ? t('Desativar animações') : t('Ativar animações')}><Icon name="motion" size={20} /></button><a className="header-contact" href="#contato"><TypeText>{t("Vamos conversar")}</TypeText><Icon name="arrow" size={16} /></a><button ref={toggleRef} className="menu-toggle icon-button" aria-label={menuOpen ? t('Fechar menu') : t('Abrir menu')} aria-expanded={menuOpen} aria-controls="mobile-nav" onClick={() => setMenuOpen(!menuOpen)}><Icon name={menuOpen ? 'close' : 'menu'} /></button></div>
-    </div>{menuOpen && <div ref={menuRef} className="mobile-menu" id="mobile-nav"><nav aria-label={t("Navegação móvel")}>{[...navigation, { id: 'contato', label: 'Contato' }].map((item, index) => <a href={`#${item.id}`} key={item.id} onClick={() => setMenuOpen(false)}><span>0{index + 1}</span><TypeText>{t(item.label)}</TypeText><Icon name="arrow" /></a>)}<a className="mobile-github" href={profile.github} target="_blank" rel="noreferrer"><Icon name="github" />{t("Meu GitHub")}<Icon name="arrow" /></a></nav></div>}</header>
+    </div>{menuOpen && <div ref={menuRef} className="mobile-menu" id="mobile-nav"><nav aria-label={t("Navegação móvel")}>{[...navigation, { id: 'contato', label: 'Contato' }].map(item => <a href={`#${item.id}`} key={item.id} aria-current={activeSection === item.id ? 'location' : undefined} onClick={() => followMobileLink(item.id)}>{t(item.label)}<Icon name="arrow" /></a>)}<a className="mobile-github" href={profile.github} target="_blank" rel="noreferrer"><Icon name="github" />{t("Meu GitHub")}<Icon name="arrow" /></a></nav></div>}</header>
 
     <main id="conteudo" tabIndex={-1}>
       <section className="hero container" id="inicio" aria-labelledby="hero-title">
-        <div className="hero-copy"><p className="hero-role">{t("DESENVOLVEDOR FULL STACK")}<span>/</span>Node.js & TypeScript</p><div className="availability"><span className="status-dot" /><TypeText>{t("Disponível para projetos e oportunidades")}</TypeText></div><p className="hero-intro"><TypeText>{t("Olá, eu sou Gabriel Telles.")}</TypeText><span className="hello-wave" aria-hidden="true"><Icon name="spark" size={23} /></span></p><h1 id="hero-title"><TypeText>{t("Ideias em código.")}<br />{t("Problemas")}<br /><span className="accent">{t("resolvidos.")}</span></TypeText></h1><p className="hero-description"><TypeText>{t("Desenvolvedor full stack com foco em Node.js e TypeScript. Cofundador da Orpheus, conecto APIs, dados e interfaces para tirar projetos do papel.")}</TypeText></p><div className="hero-actions"><a className="button button-primary" href="#projetos"><TypeText>{t("Explore meus projetos")}</TypeText><Icon name="arrow" size={19} /></a><a className="button button-quiet resume-download" href={resumeUrl} download={resumeFilename} type="application/pdf"><Icon name="download" size={19} /><TypeText>{t("Baixar currículo")}</TypeText><span className="resume-format">PDF</span></a></div><div className="hero-footnote"><span><Icon name="pin" size={14} /><TypeText>{t("São Paulo, Brasil")}</TypeText></span><i /><TypeText>{t("Do back-end à experiência final.")}</TypeText></div></div>
-        <Reveal className="hero-art"><div className="art-coordinate coordinate-top"><span>{t("POR TRÁS DO CÓDIGO")}</span><span>01 — GT</span></div><div className="portrait-frame">{photoError ? <div className="portrait-fallback">GT<span>Gabriel Ferreira Telles</span></div> : <img className="portrait" src="/foto.jpg" alt="Gabriel Ferreira Telles" width="480" height="520" fetchPriority="high" onError={() => setPhotoError(true)} />}<div className="portrait-overlay" /><div className="portrait-caption"><span><TypeText>{t("CONSTRUINDO PARA A WEB")}</TypeText></span><strong><TypeText>Gabriel Ferreira Telles</TypeText></strong><small><TypeText>{t("Full stack · foco em back-end")}</TypeText></small></div><span className="portrait-cross cross-one">+</span><span className="portrait-cross cross-two">+</span></div><div className="floating-code"><span className="code-icon"><Icon name="code" size={24} /></span><div><span><TypeText>{t("Foco no que importa.")}</TypeText></span><strong><TypeText>{t("Construir. Aprender. Evoluir.")}</TypeText></strong></div><span className="status-dot" /></div></Reveal>
-        <div className="hero-bottom"><a href="#perfil"><span className="scroll-indicator"><Icon name="down" size={16} /></span><TypeText>{t("Conheça meu perfil em 30 segundos")}</TypeText></a><span className="hero-index">{t("PORTFÓLIO")} <span>/</span> {new Date().getFullYear()}</span></div>
+        <div className="hero-copy">
+          <p className="hero-role"><span /><span>{t('DESENVOLVEDOR FULL STACK')}</span></p>
+          <h1 id="hero-title">Gabriel <span>Ferreira Telles</span></h1>
+          <p className="hero-specialty">{t('Back-end, APIs e integrações')}</p>
+          <p className="hero-description">{t('Desenvolvo APIs REST e aplicações web com Node.js e TypeScript. Na Orpheus, que cofundei, participo da definição do escopo à entrega.')}</p>
+          <div className="hero-actions">
+            <a className="button button-primary" href="#projetos">{t('Ver projetos')}<Icon name="arrow" size={19} /></a>
+            <a className="button resume-download" href={resumeUrl} download={resumeFilename} type="application/pdf"><Icon name="download" size={19} />{t('Baixar currículo')}</a>
+          </div>
+          <div className="hero-links">
+            <a href={profile.github} target="_blank" rel="noreferrer"><Icon name="github" size={19} />GitHub<Icon name="arrow" size={15} /></a>
+            <a href={profile.linkedin} target="_blank" rel="noreferrer"><Icon name="linkedin" size={19} />LinkedIn<Icon name="arrow" size={15} /></a>
+          </div>
+        </div>
+        <div className="hero-art">
+          <div className="portrait-frame">
+            {photoError ? <div className="portrait-fallback" aria-hidden="true">GT</div> : <img className="portrait" src="/foto.jpg" alt={profile.name} width="480" height="520" fetchPriority="high" onError={() => setPhotoError(true)} />}
+          </div>
+          <div className="portrait-meta">
+            <span><Icon name="pin" size={17} />{t('São Paulo, Brasil')}</span>
+            <span><span className="status-dot" />{t('Disponível para trabalhar')}</span>
+          </div>
+        </div>
       </section>
-      <TechnologyRibbon />
+      <Projects onSelect={openProject} suspended={Boolean(selectedProject) || menuOpen} />
       <RecruiterSnapshot onSelect={openProject} />
 
-      <section className="section container about-section" id="sobre" aria-labelledby="about-title"><div className="section-label"><TypeText>{t("01 / SOBRE MIM")}</TypeText><span className="label-line" /><span className="label-end">{t("LÓGICA COM PROPÓSITO")}</span></div><div className="about-grid"><div><h2 id="about-title"><TypeText>{t("Curiosidade na origem.")}<br /><span className="muted">{t("Clareza na solução.")}</span></TypeText></h2><div className="about-signature"><Icon name="code" size={23} /><TypeText>{t("O detalhe faz parte da entrega.")}</TypeText></div></div><div className="about-copy"><p><TypeText>{t("Minha trajetória começa com a formação técnica em Desenvolvimento de Sistemas, em Ituverava. Hoje, curso Engenharia de Software na UNAERP e atuo como desenvolvedor full stack, com foco em back-end.")}</TypeText></p><p><TypeText>{t("Desde outubro de 2025, trabalho como freelancer criando APIs REST, modelando dados e integrando aplicações web. Gosto de entender o caminho completo: da necessidade de quem pede uma solução até a experiência de quem vai usá-la.")}</TypeText></p><p><TypeText>{t("Também sou cofundador da Orpheus, uma parceria de dois desenvolvedores para projetos freelancer. Participar de todas as etapas me aproxima das decisões técnicas e do contexto de negócio por trás de cada entrega.")}</TypeText></p><a className="text-link" href="#trajetoria"><TypeText>{t("Conheça minha formação e trajetória")}</TypeText><Icon name="down" size={16} /></a></div></div><ProfessionalProfile /></section>
-
-      <section className="section projects-section" id="projetos" aria-labelledby="projects-title"><div className="container"><div className="section-label"><TypeText>{t("02 / PROJETOS SELECIONADOS")}</TypeText><span className="label-line" /><span className="label-end">{t("06 PROJETOS · DIFERENTES DESAFIOS")}</span></div><div className="section-heading"><h2 id="projects-title"><TypeText>{t("Menos discurso.")}<br /><span className="muted">{t("Mais código em prática.")}</span></TypeText></h2><p><TypeText>{t("Da presença digital à automação.")}<br />{t("Explore o que venho construindo.")}</TypeText></p></div></div><ProjectCarousel onSelect={openProject} suspended={Boolean(selectedProject) || menuOpen} /><div className="container projects-footer"><span><TypeText>{t("Cada projeto começa com um problema real.")}</TypeText></span><a className="text-link" href={`${profile.github}?tab=repositories`} target="_blank" rel="noreferrer"><Icon name="github" size={18} /><TypeText>{t("Todos os repositórios")}</TypeText><Icon name="arrow" size={16} /></a></div></section>
-
-      <GitHubActivity />
+      <section className="section container about-section" id="sobre" aria-labelledby="about-title"><div className="about-grid"><h2 id="about-title">{t('Sobre mim')}</h2><div className="about-copy"><p>{t("Minha trajetória começa com a formação técnica em Desenvolvimento de Sistemas, em Ituverava. Hoje, curso Engenharia de Software na UNAERP e atuo como desenvolvedor full stack, com foco em back-end.")}</p><p>{t("Desde outubro de 2025, trabalho como freelancer criando APIs REST, modelando dados e integrando aplicações web. Gosto de entender o caminho completo: da necessidade de quem pede uma solução até a experiência de quem vai usá-la.")}</p><p>{t("Também sou cofundador da Orpheus, uma parceria de dois desenvolvedores para projetos freelancer. Participar de todas as etapas me aproxima das decisões técnicas e do contexto de negócio por trás de cada entrega.")}</p><a className="text-link" href="#trajetoria">{t("Conheça minha formação e trajetória")}<Icon name="down" size={16} /></a></div></div><ProfessionalProfile /></section>
 
       <Stack />
 
       <CareerJourney />
+
+      <GitHubActivity />
 
       <Contact />
     </main>

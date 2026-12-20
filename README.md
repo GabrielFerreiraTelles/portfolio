@@ -1,6 +1,6 @@
 # Gabriel Ferreira Telles — Portfólio
 
-Portfólio em português e inglês com React, TypeScript e Vite. Visual escuro, carrossel cilíndrico em 3D e atividade pública real do GitHub.
+Portfólio em português e inglês com React, TypeScript e Vite. Galeria de projetos com filtros, carrossel 3D opcional e painel de atividade do GitHub.
 
 ## Executar
 
@@ -25,7 +25,7 @@ Os resultados e os passos finais de publicação estão no [relatório de QA par
 
 ## Projetos selecionados
 
-A seleção está em `src/data.ts`, nesta ordem:
+A seleção está em `src/data.ts`. A grade destaca Observer e Mercado Livre Promos na primeira linha. Os demais projetos podem ser encontrados pela categoria, e o carrossel segue a ordem do arquivo:
 
 1. Observer.
 2. VRJ Energia Solar (`vrj-site`).
@@ -80,7 +80,7 @@ Os formatadores e rótulos de datas do calendário são reutilizados para evitar
 
 ## Tecnologias e download do currículo
 
-A faixa “Tecnologia a serviço de ideias” contém 23 tecnologias e práticas presentes no currículo original: Node.js, TypeScript, Golang, Docker, Python, React, Next.js, Tailwind CSS, JavaScript, PostgreSQL, MySQL, MariaDB, Firebase, Shell Script, Linux, Git, GitHub, Git Flow, APIs REST, modelagem de dados, Scrum, Kanban e Clean Code. A faixa usa animação CSS; a preferência de movimento reduzido mostra a lista completa sem animação.
+A seção de stack agrupa as tecnologias e práticas do currículo em quatro áreas: back-end e APIs, dados e persistência, interfaces web, ambiente e entrega.
 
 O currículo original em português está em `public/curriculo-gabriel-telles.pdf`, disponível para download no início e no contato. O arquivo de 97.401 bytes foi copiado sem modificar o conteúdo, com igualdade de SHA-256 confirmada em relação ao original local. O nome oferecido no download é `Gabriel_Ferreira_Telles_Curriculo.pdf`.
 
@@ -111,7 +111,7 @@ Importe o repositório e utilize:
 | `src/App.tsx` | Seções, navegação e visualização dos projetos |
 | `src/components/ProjectCarousel.tsx` | Cilindro 3D, arraste e controles |
 | `src/components/ProjectVisual.tsx` | Artes conceituais dos projetos |
-| `src/components/TechnologyRibbon.tsx` | Faixa de tecnologias e práticas do currículo |
+| `src/components/Projects.tsx` | Galeria, filtros e escolha do modo de visualização |
 | `src/components/Motion.tsx` | Digitação, entrada de conteúdo e preferências de animação |
 | `src/components/GitHubActivity.tsx` | Métricas, calendário e tabela diária |
 | `src/components/GitHubProfile.tsx` | Repositórios públicos e linguagens predominantes |
