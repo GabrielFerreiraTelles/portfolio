@@ -166,4 +166,4 @@ function Portfolio() {
   </>
 }
 
-export default function App() { return <LanguageProvider><MotionProvider><Portfolio /></MotionProvider></LanguageProvider> }
+export default function App() { return <MotionProvider><LanguageProvider><Portfolio /></LanguageProvider></MotionProvider> }
