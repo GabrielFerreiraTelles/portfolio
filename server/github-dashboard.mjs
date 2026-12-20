@@ -4,9 +4,15 @@ import { fetchActivity, USERNAME } from './github-activity.mjs'
 export function normalizeContributions(calendar, { generatedAt = new Date().toISOString(), provenance = 'github-graphql' } = {}) {
   const levels = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 }
   const days = calendar?.weeks?.flatMap(week => week.contributionDays ?? []).map(day => ({ date: day.date, count: day.contributionCount, level: levels[day.contributionLevel], repositories: [] })).sort((a, b) => a.date.localeCompare(b.date))
-  if (!days?.length || days.length > 371 || !days.every(day => /^\d{4}-\d{2}-\d{2}$/.test(day.date) && Number.isInteger(day.count) && day.count >= 0)) throw new Error('Invalid contribution calendar')
+  if (!days?.length || days.length > 371) throw new Error('Invalid contribution calendar')
+  const start = Date.parse(`${days[0].date}T00:00:00Z`)
+  const validDays = Number.isFinite(start) && days.every((day, index) => {
+    const expectedDate = new Date(start + index * 86_400_000).toISOString().slice(0, 10)
+    return day.date === expectedDate && Number.isInteger(day.count) && day.count >= 0
+  })
+  if (!validDays) throw new Error('Invalid contribution calendar')
   const total = days.reduce((sum, day) => sum + day.count, 0)
-  if (!Number.isInteger(calendar.totalContributions) || total !== calendar.totalContributions || new Set(days.map(day => day.date)).size !== days.length) throw new Error('Inconsistent contribution calendar')
+  if (!Number.isInteger(calendar.totalContributions) || total !== calendar.totalContributions) throw new Error('Inconsistent contribution calendar')
   return { username: USERNAME, metric: 'contributions', scope: 'profile-contributions', coverage: 'owner-authorized', provenance, generatedAt, from: days[0].date, to: days.at(-1).date, timeZone: 'UTC', partial: false, total, reportedTotal: total, repositoryCount: null, days, sourceUrl: `https://github.com/${USERNAME}` }
 }
 

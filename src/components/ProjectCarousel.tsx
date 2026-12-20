@@ -55,7 +55,14 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
     const frontCard = cards[front] as HTMLElement | undefined
     const frontButton = frontCard?.querySelector('button')
     frontCard?.setAttribute('aria-hidden', 'false')
-    if (focusAfterTurn.current) { frontButton?.focus({ preventScroll: true }); focusAfterTurn.current = false }
+    if (focusAfterTurn.current) {
+      focusAfterTurn.current = false
+      if (frontCard) frontCard.style.visibility = 'visible'
+      if (frontButton) {
+        frontButton.tabIndex = 0
+        frontButton.focus({ preventScroll: true })
+      }
+    }
     Array.from(cards).forEach((element, index) => {
       const card = element as HTMLElement
       // Never move keyboard focus just because the automatic rotation advanced.
@@ -75,6 +82,9 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
     const resize = new ResizeObserver(([entry]) => {
       const radius = Math.max(entry.contentRect.width < 600 ? 540 : 850, entry.contentRect.width * .9)
       const count = Math.max(12, Math.ceil(2 * Math.PI * radius / 480 / 6) * 6)
+      if (element.contains(document.activeElement) && spin.current?.children.length !== count) {
+        focusAfterTurn.current = true
+      }
       setGeometry(previous => previous.radius === radius && previous.count === count ? previous : { radius, count, width: 2 * radius * Math.tan(Math.PI / count) - 14 })
     })
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: '120px' })
@@ -105,20 +115,19 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
     if (!animation) return
     if (!enabled) turn.current?.finish()
     const update = () => {
-      // Invisible surfaces and explicit reduced motion need no rendering work.
-      if (!enabled || !visible || document.hidden) animation.pause()
+      if (!enabled || !visible || focused || suspended || document.hidden) animation.pause()
       else animation.play()
     }
     update()
     document.addEventListener('visibilitychange', update)
     return () => document.removeEventListener('visibilitychange', update)
-  }, [enabled, visible, geometry.count])
+  }, [enabled, visible, focused, suspended, geometry.count])
 
   useEffect(() => {
     const animation = rotation.current
     if (!animation) return
     const from = animation.playbackRate
-    const to = hovered || focused || suspended ? .22 : 1
+    const to = hovered ? .22 : 1
     let frame = 0, start = 0
     const ramp = (time: number) => {
       start ||= time
@@ -128,7 +137,7 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
     }
     frame = requestAnimationFrame(ramp)
     return () => cancelAnimationFrame(frame)
-  }, [hovered, focused, suspended, geometry.count])
+  }, [hovered, geometry.count])
 
   useEffect(() => {
     publish()
@@ -146,7 +155,7 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
     const to = destination - phase()
     offset.current = { from, to }
     focusAfterTurn.current = false
-    if (!enabled) { element.style.transform = `rotateY(${-to * step}deg)`; turn.current = null; focusAfterTurn.current = focus; publish(); return }
+    if (!enabled || focus) { element.style.transform = `rotateY(${-to * step}deg)`; turn.current = null; focusAfterTurn.current = focus; publish(); return }
     const animation = element.animate([{ transform: `rotateY(${-from * step}deg)` }, { transform: `rotateY(${-to * step}deg)` }], { duration: 720, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' })
     animation.id = 'portfolio-cylinder-navigation'
     turn.current = animation
@@ -159,20 +168,20 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
     if (distance > projects.length / 2) distance -= projects.length
     moveTo(current + distance)
   }
-  const releasePointer = (event: PointerEvent<HTMLDivElement>, cancelled = false) => {
+  const releasePointer = (event: PointerEvent<HTMLDivElement>) => {
     if (drag.current?.moved) {
       event.currentTarget.dataset.dragged = 'true'
       clearTimeout(clickTimer.current)
       clickTimer.current = setTimeout(() => { if (viewport.current) delete viewport.current.dataset.dragged }, 0)
-      if (!cancelled) moveTo(Math.round(phase() + readOffset()))
+      moveTo(Math.round(phase() + readOffset()), event.currentTarget.contains(document.activeElement))
     }
     drag.current = null
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
   }
 
-  return <div className="project-carousel" role="region" aria-roledescription={t("carrossel")} aria-label={t("Projetos selecionados")} data-rotation={!enabled ? 'motion-disabled' : !visible ? 'offscreen' : hovered || focused || suspended ? 'slow' : 'playing'}>
+  return <div className="project-carousel" role="region" aria-roledescription={t("carrossel")} aria-label={t("Projetos selecionados")} data-rotation={!enabled ? 'motion-disabled' : !visible ? 'offscreen' : focused || suspended ? 'paused' : hovered ? 'slow' : 'playing'}>
     <div className="carousel-viewport" ref={viewport} style={{ '--card-width': `${geometry.width}px`, '--radius': `${geometry.radius}px` } as CSSProperties}
-      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) }}
+      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocusCapture={() => { rotation.current?.pause(); setFocused(true) }} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) }}
       onKeyDown={event => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); navigate(event.key === 'ArrowRight' ? 1 : -1, true) } }}
       onPointerDown={event => {
         if (event.button !== 0) return
@@ -192,7 +201,7 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
         offset.current = { from: value, to: value }
         if (steer.current) steer.current.style.transform = `rotateY(${-value * step}deg)`
         publish()
-      }} onPointerUp={event => releasePointer(event)} onPointerCancel={event => releasePointer(event, true)}
+      }} onPointerUp={releasePointer} onPointerCancel={releasePointer}
       onClickCapture={event => { if (viewport.current?.dataset.dragged) { event.preventDefault(); event.stopPropagation() } }}>
       <div className="cylinder-ring" style={{ transform: `translateZ(${-geometry.radius}px)` }}><div className="cylinder-steer" ref={steer}><div className="cylinder-spin" ref={spin}>{Array.from({ length: geometry.count }, (_, index) => <CarouselFace key={index} index={index} radius={geometry.radius} step={step} project={projects[index % projects.length]} onSelect={onSelect} />)}</div></div></div>
     </div>

@@ -2,7 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { aggregateCommits, fetchActivity, period } from './github-activity.mjs'
 
-const item = (sha, date, name = 'example') => ({ sha, commit: { committer: { date } }, repository: { name } })
+const item = (sha, date, name = 'example') => ({
+  sha,
+  commit: { committer: { date } },
+  repository: { name, owner: { login: 'GabrielFerreiraTelles' } },
+})
 
 test('365 local calendar days, including leap-year boundaries', () => {
   assert.deepEqual(period(new Date('2026-12-11T02:00:00Z')), { from: '2025-12-11', to: '2026-12-10' })
@@ -20,7 +24,19 @@ test('deduplicates SHAs, fills zero days and groups by São Paulo date', () => {
   assert.equal(result.total, 2)
   assert.equal(result.repositoryCount, 2)
   assert.deepEqual(result.days.map(day => day.count), [0, 1, 1])
-  assert.deepEqual(result.days[1].repositories, ['example'])
+  assert.deepEqual(result.days[1].repositories, ['GabrielFerreiraTelles/example'])
+})
+
+test('keeps identically named public repositories distinct by owner', () => {
+  const date = '2026-12-10T15:00:00Z'
+  const result = aggregateCommits([
+    { ...item('a', date, 'app'), repository: { name: 'app', full_name: 'Team-A/app' } },
+    { ...item('b', date, 'app'), repository: { name: 'app', owner: { login: 'Team-B' } } },
+    { ...item('c', date), repository: { full_name: 'Team-A/private', private: true } },
+  ], { from: '2026-12-10', to: '2026-12-10' })
+  assert.equal(result.total, 2)
+  assert.equal(result.repositoryCount, 2)
+  assert.deepEqual(result.days[0].repositories, ['Team-A/app', 'Team-B/app'])
 })
 
 test('paginates real commit results and keeps the token server-side', async () => {

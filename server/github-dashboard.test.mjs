@@ -23,6 +23,17 @@ test('verified owner calendar preserves every daily count and the exact official
   assert.ok(verified.contributions.days.every(day => day.repositories.length === 0))
 })
 
+test('rejects impossible dates and missing days in contribution calendars', () => {
+  for (const dates of [
+    ['2026-13-01', '2026-13-02'],
+    ['2026-02-29', '2026-03-01'],
+    ['2026-12-09', '2026-12-11'],
+  ]) {
+    const contributionDays = dates.map(date => ({ date, contributionCount: 1 }))
+    assert.throws(() => normalizeContributions({ totalContributions: 2, weeks: [{ contributionDays }] }), /Invalid contribution calendar/)
+  }
+})
+
 test('an incomplete public view cannot overwrite an owner-verified calendar', () => {
   const incomplete = { ...verified.contributions, days: verified.contributions.days.map(day => ({ ...day, count: 0 })) }
   assert.equal(preservesVerifiedCoverage(incomplete, verified.contributions), false)

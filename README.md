@@ -19,7 +19,7 @@ npm run build
 npm run preview
 ```
 
-O build valida os tipos e gera `dist/`. Os 17 testes verificam agregação dos commits, datas em São Paulo, paginação, respostas parciais, falhas da API e os handlers da Vercel, incluindo cache, métodos HTTP e proteção dos dados privados.
+O build valida os tipos e gera `dist/`. Os testes verificam agregação dos commits por repositório, datas em São Paulo, validação do calendário, paginação, respostas parciais e falhas da API. A cobertura dos handlers da Vercel inclui cache, métodos HTTP e proteção dos dados privados.
 
 Os resultados e os passos finais de publicação estão no [relatório de QA para Vercel](QA_VERCEL.md).
 
@@ -43,7 +43,7 @@ As artes são estudos visuais originais em HTML/CSS, identificados como represen
 - Cilindro 3D que ocupa a largura inteira da tela, com projetos repetidos para rotação contínua.
 - Geometria ajustada à largura disponível, sem duplicar a seleção de seis projetos na navegação acessível.
 - Arraste com mouse ou toque, botões anterior/próximo e seleção direta pelo nome.
-- Rotação nativa contínua, sem reconstruir os cards a cada quadro. Hover, foco, diálogo ou menu aberto reduzem gradualmente a velocidade para 22%, mantendo o movimento. Superfícies fora da tela e abas ocultas economizam processamento.
+- Rotação nativa sem reconstruir os cards a cada quadro. O mouse sobre o carrossel reduz a velocidade para 22%. A rotação pausa enquanto um card tem foco, enquanto um diálogo ou menu está aberto e quando o carrossel ou a aba fica fora de vista.
 - Digitação em passos dentro das palavras, com um observador compartilhado e sem criar um elemento por letra. As dimensões são reservadas para evitar saltos; o texto completo permanece disponível para leitores de tela. Os efeitos são removidos depois da primeira entrada.
 - Preferência de movimento reduzido respeitada. O botão de animações no cabeçalho salva a escolha localmente.
 - Menu móvel com Escape e foco contido; diálogo nativo com retorno do foco à origem.
@@ -73,6 +73,7 @@ Ambas as visões oferecem calendário, métricas, seleção de data, tabela pagi
 - Para atualizar automaticamente a atividade privada, configure `GITHUB_TOKEN` em `.env.local` ou nas variáveis da Vercel, com acesso de leitura aos projetos relevantes, incluindo os da Orpheus. A credencial fica no servidor. Nunca use prefixo `VITE_` nesse token.
 - O servidor entrega somente contagens diárias de contribuições privadas. O contrato não inclui nomes de repositórios privados, código ou credenciais. Não foi alterada nenhuma configuração de privacidade do GitHub.
 - O cache de atividade dura 30 minutos. O status de cada visão distingue dado sincronizado de registro verificado; um timestamp de consulta não substitui a data do registro utilizado.
+- Se uma atualização falhar, o painel mantém os dados mais recentes já carregados. Novos registros de commits usam o identificador completo do repositório, incluindo o proprietário. Registros antigos exibem o nome armazenado quando o proprietário é desconhecido.
 
 O perfil público e as linguagens são consultados por `/api/github-profile`, com um registro verificado em `public/github-profile.json`. São 11 repositórios públicos na consulta de 10/12/2026. A distribuição é baseada na linguagem principal de cada repositório público, com itens sem classificação e amostras limitadas identificados.
 

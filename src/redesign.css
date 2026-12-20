@@ -425,3 +425,11 @@
   .hero-actions .button { font-size: .875rem; padding-inline: 12px; }
   .portrait-meta { gap: 6px 12px; }
 }
+
+.daily-table .legacy-repository {
+  display: inline-block;
+  margin: 3px 5px 3px 0;
+  color: #bcb4c7;
+  overflow-wrap: anywhere;
+}
+.activity-data-note button[aria-disabled="true"] { cursor: wait; opacity: .65; }

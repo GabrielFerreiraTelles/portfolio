@@ -19,13 +19,18 @@ export function aggregateCommits(items, { from, to, generatedAt = new Date().toI
   const seen = new Set()
   const repositories = new Set()
   for (const item of items) {
-    if (!item.sha || seen.has(item.sha) || !item.commit?.committer?.date) continue
+    if (!item.sha || seen.has(item.sha) || !item.commit?.committer?.date || item.repository?.private === true) continue
     seen.add(item.sha)
     const day = days.get(localDate(item.commit.committer.date))
     if (!day) continue
     day.count++
-    const name = item.repository?.name || item.repository?.full_name?.split('/').pop()
-    if (name) { repositories.add(name); if (!day.repositories.includes(name)) day.repositories.push(name) }
+    const repository = item.repository
+    const owner = repository?.owner?.login
+    const fullName = repository?.full_name || (owner && repository.name ? `${owner}/${repository.name}` : null)
+    if (fullName) {
+      repositories.add(fullName)
+      if (!day.repositories.includes(fullName)) day.repositories.push(fullName)
+    }
   }
   const result = Array.from(days.values())
   const total = result.reduce((sum, day) => sum + day.count, 0)

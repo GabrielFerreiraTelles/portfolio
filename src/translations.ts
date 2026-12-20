@@ -312,6 +312,8 @@ export const english: Record<string, string> = {
   'Contribuições do perfil': 'Profile contributions',
   'Commits públicos detalhados': 'Public commit details',
   'Atualizando atividade…': 'Updating activity…',
+  'Últimos dados disponíveis': 'Latest available data',
+  'Não foi possível atualizar. Exibindo os últimos dados carregados.': 'Could not refresh. Showing the last loaded data.',
   'Calendário completo sincronizado': 'Full calendar synced',
   'Commits públicos sincronizados': 'Public commits synced',
   'Calendário completo verificado': 'Full calendar verified',
