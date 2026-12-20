@@ -1,6 +1,6 @@
 import { useLanguage } from '../Language'
 import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
-import { profile, projects, type Project } from '../data'
+import { projects, type Project } from '../data'
 import { Icon } from './Icon'
 import { ProjectVisual } from './ProjectVisual'
 import { TypeText, useMotion } from './Motion'
@@ -8,12 +8,12 @@ import { TypeText, useMotion } from './Motion'
 const modulo = (value: number, length: number) => ((value % length) + length) % length
 const MS_PER_PROJECT = 7700
 
-const CarouselFace = memo(function CarouselFace({ index, radius, step, project, onSelect }: { index: number; radius: number; step: number; project: Project; onSelect: (project: Project, trigger: HTMLButtonElement) => void }) {
+const CarouselFace = memo(function CarouselFace({ index, step, project, onSelect }: { index: number; step: number; project: Project; onSelect: (project: Project, trigger: HTMLButtonElement) => void }) {
   const { t } = useLanguage()
-  return <article className="cylinder-card" style={{ transform: `rotateY(${index * step}deg) translateZ(${radius}px)`, '--accent': project.accent } as CSSProperties} aria-roledescription="slide" aria-label={t('{number} de 06: {name}', { number: project.number, name: t(project.name) })} aria-hidden={index !== 0}>
+  return <article className="cylinder-card" style={{ '--face-angle': `${index * step}deg`, '--accent': project.accent } as CSSProperties} aria-roledescription="slide" aria-label={t('{number} de 06: {name}', { number: project.number, name: t(project.name) })} aria-hidden={index !== 0}>
     <button className="carousel-project-button" tabIndex={index === 0 ? 0 : -1} aria-label={t('Abrir projeto {name}', { name: t(project.name) })} onClick={event => onSelect(project, event.currentTarget)}>
       <div className="card-visual"><ProjectVisual type={project.visual} /><span className="project-open"><Icon name="arrow" size={20} /></span></div>
-      <div className="project-info"><div className="project-meta"><span>{t(project.category)}</span><span>/{project.number}</span></div><h3>{t(project.name)}</h3><p>{t(project.description)}</p><div className="project-tags">{project.tags.slice(0, 3).map(tag => <span key={tag}>{t(tag)}</span>)}</div></div>
+      <div className="project-info"><div className="project-meta">{t(project.category)}{project.status && <span className="carousel-project-status">{t(project.status)}</span>}</div><h3>{t(project.name)}</h3><p>{t(project.description)}</p><div className="project-tags">{project.tags.slice(0, 3).map(tag => <span key={tag}>{t(tag)}</span>)}</div></div>
     </button>
   </article>
 })
@@ -23,7 +23,6 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
   const { enabled } = useMotion()
   const viewport = useRef<HTMLDivElement>(null)
   const spin = useRef<HTMLDivElement>(null)
-  const steer = useRef<HTMLDivElement>(null)
   const rotation = useRef<Animation | null>(null)
   const turn = useRef<Animation | null>(null)
   const savedPhase = useRef(0)
@@ -32,12 +31,14 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
   const focusAfterTurn = useRef(false)
   const drag = useRef<{ x: number; y: number; offset: number; moved: boolean } | null>(null)
   const clickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const [geometry, setGeometry] = useState({ radius: 1050, count: 18, width: 356 })
+  const [geometry, setGeometry] = useState({ radius: 1050, count: 18, width: 371 })
   const [active, setActive] = useState(0)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [visible, setVisible] = useState(false)
+  const [autoRotate, setAutoRotate] = useState(true)
   const step = 360 / geometry.count
+  const rotationPaused = !autoRotate || focused || suspended
 
   const readOffset = useCallback(() => {
     const progress = turn.current?.effect?.getComputedTiming().progress
@@ -68,7 +69,8 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
       // Never move keyboard focus just because the automatic rotation advanced.
       const hasFocus = card.contains(document.activeElement)
       const distance = Math.abs(modulo(index - front + geometry.count / 2, geometry.count) - geometry.count / 2)
-      card.style.visibility = distance * (360 / geometry.count) <= 110 || hasFocus ? 'visible' : 'hidden'
+      card.style.visibility = distance * (360 / geometry.count) <= 90 || hasFocus ? 'visible' : 'hidden'
+      card.style.zIndex = String(geometry.count - distance)
       card.dataset.front = String(index === front)
       card.setAttribute('aria-hidden', String(index !== front && !hasFocus))
       const button = card.querySelector('button')
@@ -85,7 +87,9 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
       if (element.contains(document.activeElement) && spin.current?.children.length !== count) {
         focusAfterTurn.current = true
       }
-      setGeometry(previous => previous.radius === radius && previous.count === count ? previous : { radius, count, width: 2 * radius * Math.tan(Math.PI / count) - 14 })
+      // Adjacent faces share an edge. The extra pixel covers subpixel rounding.
+      const width = 2 * radius * Math.tan(Math.PI / count) + 1
+      setGeometry(previous => previous.radius === radius && previous.count === count ? previous : { radius, count, width })
     })
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: '120px' })
     resize.observe(element); observer.observe(element)
@@ -94,8 +98,7 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
 
   useEffect(() => {
     if (!spin.current) return
-    // Steady rotation is handled by the compositor, without a JS render loop.
-    const animation = spin.current.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-360deg)' }], { duration: geometry.count * MS_PER_PROJECT, iterations: Infinity, easing: 'linear' })
+    const animation = spin.current.animate([{ '--carousel-spin': '0deg' }, { '--carousel-spin': '-360deg' }], { duration: geometry.count * MS_PER_PROJECT, iterations: Infinity, easing: 'linear' })
     animation.id = 'portfolio-cylinder-rotation'
     animation.currentTime = savedPhase.current * MS_PER_PROJECT
     rotation.current = animation
@@ -107,7 +110,7 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
     const current = readOffset()
     turn.current?.cancel(); turn.current = null
     offset.current = { from: current, to: current }
-    if (steer.current) steer.current.style.transform = `rotateY(${-current * step}deg)`
+    spin.current?.style.setProperty('--carousel-steer', `${-current * step}deg`)
   }, [step, readOffset])
 
   useEffect(() => {
@@ -115,13 +118,13 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
     if (!animation) return
     if (!enabled) turn.current?.finish()
     const update = () => {
-      if (!enabled || !visible || focused || suspended || document.hidden) animation.pause()
+      if (!enabled || !visible || rotationPaused || document.hidden) animation.pause()
       else animation.play()
     }
     update()
     document.addEventListener('visibilitychange', update)
     return () => document.removeEventListener('visibilitychange', update)
-  }, [enabled, visible, focused, suspended, geometry.count])
+  }, [enabled, visible, rotationPaused, geometry.count])
 
   useEffect(() => {
     const animation = rotation.current
@@ -148,18 +151,18 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
   useEffect(() => () => { turn.current?.cancel(); clearTimeout(clickTimer.current) }, [])
 
   const moveTo = (destination: number, focus = false) => {
-    const element = steer.current
+    const element = spin.current
     if (!element) return
     const from = readOffset()
     turn.current?.cancel()
     const to = destination - phase()
     offset.current = { from, to }
     focusAfterTurn.current = false
-    if (!enabled || focus) { element.style.transform = `rotateY(${-to * step}deg)`; turn.current = null; focusAfterTurn.current = focus; publish(); return }
-    const animation = element.animate([{ transform: `rotateY(${-from * step}deg)` }, { transform: `rotateY(${-to * step}deg)` }], { duration: 720, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' })
+    if (!enabled || focus) { element.style.setProperty('--carousel-steer', `${-to * step}deg`); turn.current = null; focusAfterTurn.current = focus; publish(); return }
+    const animation = element.animate([{ '--carousel-steer': `${-from * step}deg` }, { '--carousel-steer': `${-to * step}deg` }], { duration: 720, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' })
     animation.id = 'portfolio-cylinder-navigation'
     turn.current = animation
-    animation.onfinish = () => { if (turn.current !== animation) return; element.style.transform = `rotateY(${-to * step}deg)`; offset.current = { from: to, to }; animation.cancel(); turn.current = null; focusAfterTurn.current = focus; publish() }
+    animation.onfinish = () => { if (turn.current !== animation) return; element.style.setProperty('--carousel-steer', `${-to * step}deg`); offset.current = { from: to, to }; animation.cancel(); turn.current = null; focusAfterTurn.current = focus; publish() }
   }
   const navigate = (direction: number, focus = false) => moveTo(Math.round(phase() + (turn.current ? offset.current.to : readOffset())) + direction, focus)
   const goTo = (index: number) => {
@@ -179,7 +182,7 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
   }
 
-  return <div className="project-carousel" role="region" aria-roledescription={t("carrossel")} aria-label={t("Projetos selecionados")} data-rotation={!enabled ? 'motion-disabled' : !visible ? 'offscreen' : focused || suspended ? 'paused' : hovered ? 'slow' : 'playing'}>
+  return <div className="project-carousel" role="region" aria-roledescription={t("carrossel")} aria-label={t("Projetos selecionados")} data-rotation={!enabled ? 'motion-disabled' : !visible ? 'offscreen' : rotationPaused ? 'paused' : hovered ? 'slow' : 'playing'}>
     <div className="carousel-viewport" ref={viewport} style={{ '--card-width': `${geometry.width}px`, '--radius': `${geometry.radius}px` } as CSSProperties}
       onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocusCapture={() => { rotation.current?.pause(); setFocused(true) }} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) }}
       onKeyDown={event => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); navigate(event.key === 'ArrowRight' ? 1 : -1, true) } }}
@@ -187,7 +190,7 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
         if (event.button !== 0) return
         const current = readOffset()
         turn.current?.cancel(); turn.current = null; offset.current = { from: current, to: current }
-        if (steer.current) steer.current.style.transform = `rotateY(${-current * step}deg)`
+        spin.current?.style.setProperty('--carousel-steer', `${-current * step}deg`)
         drag.current = { x: event.clientX, y: event.clientY, offset: current, moved: false }
       }}
       onPointerMove={event => {
@@ -199,14 +202,23 @@ export const ProjectCarousel = memo(function ProjectCarousel({ onSelect, suspend
         if (!event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.setPointerCapture(event.pointerId)
         const value = drag.current.offset - dx / geometry.width
         offset.current = { from: value, to: value }
-        if (steer.current) steer.current.style.transform = `rotateY(${-value * step}deg)`
+        spin.current?.style.setProperty('--carousel-steer', `${-value * step}deg`)
         publish()
       }} onPointerUp={releasePointer} onPointerCancel={releasePointer}
       onClickCapture={event => { if (viewport.current?.dataset.dragged) { event.preventDefault(); event.stopPropagation() } }}>
-      <div className="cylinder-ring" style={{ transform: `translateZ(${-geometry.radius}px)` }}><div className="cylinder-steer" ref={steer}><div className="cylinder-spin" ref={spin}>{Array.from({ length: geometry.count }, (_, index) => <CarouselFace key={index} index={index} radius={geometry.radius} step={step} project={projects[index % projects.length]} onSelect={onSelect} />)}</div></div></div>
+      <div className="cylinder-ring" ref={spin}>
+        {Array.from({ length: geometry.count }, (_, index) => <CarouselFace key={index} index={index} step={step} project={projects[index % projects.length]} onSelect={onSelect} />)}
+      </div>
     </div>
-    <div className="container carousel-bottom"><p className="carousel-hint"><span className="tiny-cross">↔</span><TypeText>{t("Arraste para explorar. Passe o mouse para desacelerar.")}</TypeText></p><div className="carousel-controls"><button className="round-button" onClick={() => navigate(-1)} aria-label={t("Projeto anterior")}><Icon name="left" size={18} /></button><a className="round-button carousel-github" href={profile.github} target="_blank" rel="noreferrer" aria-label={t("Ver projetos no GitHub")}><Icon name="github" size={17} /></a><button className="round-button" onClick={() => navigate(1)} aria-label={t("Próximo projeto")}><Icon name="right" size={18} /></button></div></div>
-    <div className="container project-index" role="group" aria-label={t("Escolher projeto")}>{projects.map((project, index) => <button key={project.id} onClick={() => goTo(index)} aria-pressed={active === index}><span>{project.number}</span>{t(project.name)}<i /></button>)}</div>
-    <span className="sr-only" aria-live={focused || !enabled ? 'polite' : 'off'}>{t('{name}, projeto {number} de 6', { name: t(projects[active].name), number: active + 1 })}</span>
+    <div className="container carousel-bottom">
+      <p className="carousel-hint"><TypeText>{t('Arraste para navegar ou use as setas.')}</TypeText></p>
+      <div className="carousel-controls">
+        <button className="round-button" type="button" onClick={() => navigate(-1)} aria-label={t('Projeto anterior')}><Icon name="left" size={18} /></button>
+        {enabled && <button className="round-button" type="button" onClick={() => setAutoRotate(previous => !previous)} aria-label={t(autoRotate ? 'Pausar rotação dos projetos' : 'Retomar rotação dos projetos')}><Icon name={autoRotate ? 'pause' : 'play'} size={18} /></button>}
+        <button className="round-button" type="button" onClick={() => navigate(1)} aria-label={t('Próximo projeto')}><Icon name="right" size={18} /></button>
+      </div>
+    </div>
+    <div className="container project-index" role="group" aria-label={t("Escolher projeto")}>{projects.map((project, index) => <button key={project.id} type="button" onClick={() => goTo(index)} aria-pressed={active === index}>{t(project.name)}<i /></button>)}</div>
+    <span className="sr-only" aria-live={rotationPaused || !enabled ? 'polite' : 'off'}>{t('{name}, projeto {number} de 6', { name: t(projects[active].name), number: active + 1 })}</span>
   </div>
 })

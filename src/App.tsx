@@ -122,28 +122,26 @@ function Portfolio() {
     </div>{menuOpen && <div ref={menuRef} className="mobile-menu" id="mobile-nav"><nav aria-label={t("Navegação móvel")}>{[...navigation, { id: 'contato', label: 'Contato' }].map(item => <a href={`#${item.id}`} key={item.id} aria-current={activeSection === item.id ? 'location' : undefined} onClick={() => followMobileLink(item.id)}>{t(item.label)}<Icon name="arrow" /></a>)}<a className="mobile-github" href={profile.github} target="_blank" rel="noreferrer"><Icon name="github" />{t("Meu GitHub")}<Icon name="arrow" /></a></nav></div>}</header>
 
     <main id="conteudo" tabIndex={-1}>
-      <section className="hero container" id="inicio" aria-labelledby="hero-title">
-        <div className="hero-copy">
-          <p className="hero-role"><span /><span>{t('DESENVOLVEDOR FULL STACK')}</span></p>
-          <h1 id="hero-title">Gabriel <span>Ferreira Telles</span></h1>
-          <p className="hero-specialty">{t('Back-end, APIs e integrações')}</p>
-          <p className="hero-description">{t('Desenvolvo APIs REST e aplicações web com Node.js e TypeScript. Na Orpheus, que cofundei, participo da definição do escopo à entrega.')}</p>
-          <div className="hero-actions">
-            <a className="button button-primary" href="#projetos">{t('Ver projetos')}<Icon name="arrow" size={19} /></a>
-            <a className="button resume-download" href={resumeUrl} download={resumeFilename} type="application/pdf"><Icon name="download" size={19} />{t('Baixar currículo')}</a>
-          </div>
-          <div className="hero-links">
-            <a href={profile.github} target="_blank" rel="noreferrer"><Icon name="github" size={19} />GitHub<Icon name="arrow" size={15} /></a>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer"><Icon name="linkedin" size={19} />LinkedIn<Icon name="arrow" size={15} /></a>
-          </div>
-        </div>
-        <div className="hero-art">
-          <div className="portrait-frame">
-            {photoError ? <div className="portrait-fallback" aria-hidden="true">GT</div> : <img className="portrait" src="/foto.jpg" alt={profile.name} width="480" height="520" fetchPriority="high" onError={() => setPhotoError(true)} />}
-          </div>
-          <div className="portrait-meta">
-            <span><Icon name="pin" size={17} />{t('São Paulo, Brasil')}</span>
-            <span><span className="status-dot" />{t('Disponível para trabalhar')}</span>
+      <section className={photoError ? 'hero hero-photo-unavailable' : 'hero'} id="inicio" aria-labelledby="hero-title">
+        {!photoError && <img className="hero-photo" src="/foto.jpg" alt={profile.name} width="360" height="360" fetchPriority="high" onError={() => setPhotoError(true)} />}
+        <div className="container hero-inner">
+          <div className="hero-copy">
+            <p className="hero-role"><span /><span>{t('DESENVOLVEDOR FULL STACK')}</span></p>
+            <h1 id="hero-title">Gabriel <span>Ferreira Telles</span></h1>
+            <p className="hero-specialty">{t('Back-end, APIs e integrações')}</p>
+            <p className="hero-description">{t('Desenvolvo APIs REST e aplicações web com Node.js e TypeScript. Na Orpheus, que cofundei, participo da definição do escopo à entrega.')}</p>
+            <div className="hero-actions">
+              <a className="button button-primary" href="#projetos">{t('Ver projetos')}<Icon name="arrow" size={19} /></a>
+              <a className="button resume-download" href={resumeUrl} download={resumeFilename} type="application/pdf"><Icon name="download" size={19} />{t('Baixar currículo')}</a>
+            </div>
+            <div className="hero-links">
+              <a href={profile.github} target="_blank" rel="noreferrer"><Icon name="github" size={19} />GitHub<Icon name="arrow" size={15} /></a>
+              <a href={profile.linkedin} target="_blank" rel="noreferrer"><Icon name="linkedin" size={19} />LinkedIn<Icon name="arrow" size={15} /></a>
+            </div>
+            <div className="hero-meta">
+              <span><Icon name="pin" size={17} />{t('São Paulo, Brasil')}</span>
+              <span><span className="status-dot" />{t('Disponível para trabalhar')}</span>
+            </div>
           </div>
         </div>
       </section>

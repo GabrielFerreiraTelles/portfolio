@@ -1,6 +1,6 @@
 # Gabriel Ferreira Telles — Portfólio
 
-Portfólio em português e inglês com React, TypeScript e Vite. Galeria de projetos com filtros, carrossel 3D opcional e painel de atividade do GitHub.
+Portfólio em português e inglês com React, TypeScript e Vite. Carrossel cilíndrico contínuo, grade de projetos com filtros e painel de atividade do GitHub.
 
 ## Executar
 
@@ -25,7 +25,7 @@ Os resultados e os passos finais de publicação estão no [relatório de QA par
 
 ## Projetos selecionados
 
-A seleção está em `src/data.ts`. A grade destaca Observer e Mercado Livre Promos na primeira linha. Os demais projetos podem ser encontrados pela categoria, e o carrossel segue a ordem do arquivo:
+A seleção está em `src/data.ts`. O carrossel abre por padrão e segue a ordem do arquivo. A grade é uma visualização alternativa com filtros por categoria e destaca Observer e Mercado Livre Promos na primeira linha:
 
 1. Observer.
 2. VRJ Energia Solar (`vrj-site`).
@@ -42,7 +42,7 @@ As artes são estudos visuais originais em HTML/CSS, identificados como represen
 
 - Cilindro 3D que ocupa a largura inteira da tela, com projetos repetidos para rotação contínua.
 - Geometria ajustada à largura disponível, sem duplicar a seleção de seis projetos na navegação acessível.
-- Arraste com mouse ou toque, botões anterior/próximo e seleção direta pelo nome.
+- Arraste com mouse ou toque, botões anterior/próximo, pausa manual e seleção direta pelo nome.
 - Rotação nativa sem reconstruir os cards a cada quadro. O mouse sobre o carrossel reduz a velocidade para 22%. A rotação pausa enquanto um card tem foco, enquanto um diálogo ou menu está aberto e quando o carrossel ou a aba fica fora de vista.
 - Digitação em passos dentro das palavras, com um observador compartilhado e sem criar um elemento por letra. As dimensões são reservadas para evitar saltos; o texto completo permanece disponível para leitores de tela. Os efeitos são removidos depois da primeira entrada.
 - Preferência de movimento reduzido respeitada. O botão de animações no cabeçalho salva a escolha localmente.

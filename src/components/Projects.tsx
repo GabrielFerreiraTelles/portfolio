@@ -35,29 +35,31 @@ function ProjectCard({ project, featured, onSelect }: { project: Project; featur
 
 export function Projects({ onSelect, suspended }: { onSelect: SelectProject; suspended: boolean }) {
   const { t } = useLanguage()
-  const [view, setView] = useState<'grid' | 'carousel'>('grid')
+  const [view, setView] = useState<'grid' | 'carousel'>('carousel')
   const [category, setCategory] = useState<(typeof categories)[number]>('Todos')
   const visibleProjects = galleryProjects.filter(project => category === 'Todos' || project.category === category)
   const count = visibleProjects.length
 
-  return <section className="section projects-section" id="projetos" aria-labelledby="projects-title">
+  return <section className="section projects-section" id="projetos" aria-labelledby="projects-title" data-view={view}>
     <div className="container">
       <div className="work-heading">
         <div>
           <h2 id="projects-title">{t('Projetos selecionados')}</h2>
           <p>{t('Explore o desafio, a solução e as decisões técnicas por trás de cada projeto.')}</p>
         </div>
-        <a className="text-link" href={`${profile.github}?tab=repositories`} target="_blank" rel="noreferrer"><Icon name="github" size={19} />{t('Todos os repositórios')}<Icon name="arrow" size={17} /></a>
-      </div>
-      <div className="work-toolbar">
-        {view === 'grid' && <div className="work-filters" role="group" aria-label={t('Filtrar projetos por categoria')}>
-          {categories.map(item => <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>{t(item)}</button>)}
-        </div>}
-        <div className="work-views" role="group" aria-label={t('Visualização dos projetos')}>
-          <button type="button" aria-pressed={view === 'grid'} onClick={() => setView('grid')}><Icon name="layout" size={17} />{t('Grade')}</button>
-          <button type="button" aria-pressed={view === 'carousel'} onClick={() => setView('carousel')}><Icon name="layers" size={17} />{t('Carrossel')}</button>
+        <div className="work-actions">
+          <div className="work-views" role="group" aria-label={t('Visualização dos projetos')}>
+            <button type="button" aria-pressed={view === 'carousel'} onClick={() => setView('carousel')}><Icon name="layers" size={17} />{t('Carrossel')}</button>
+            <button type="button" aria-pressed={view === 'grid'} onClick={() => setView('grid')}><Icon name="layout" size={17} />{t('Grade')}</button>
+          </div>
+          <a className="text-link" href={`${profile.github}?tab=repositories`} target="_blank" rel="noreferrer"><Icon name="github" size={19} />{t('Todos os repositórios')}<Icon name="arrow" size={17} /></a>
         </div>
       </div>
+      {view === 'grid' && <div className="work-toolbar">
+        <div className="work-filters" role="group" aria-label={t('Filtrar projetos por categoria')}>
+          {categories.map(item => <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>{t(item)}</button>)}
+        </div>
+      </div>}
     </div>
     {view === 'grid' ? <div className="container">
       <p className="sr-only" role="status">{count === 1 ? t('1 projeto exibido') : t('{count} projetos exibidos', { count })}</p>
